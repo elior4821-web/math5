@@ -171,6 +171,10 @@ body.wide .card{padding:18px}
 .flag{font-size:.85em;cursor:help;white-space:nowrap}
 .exvis svg{max-height:40vh;width:auto}
 .exvis .options .opt svg{max-height:12vh}
+.answer-input.given{background:#eef6ff;color:#2f6fde;font-weight:700}
+.exbox{border:2px dashed #b9c9e8;border-radius:14px;padding:8px 10px;margin:0 0 10px;background:#f7faff}
+.exbox .pvh{font-size:.85em}
+.stagetag{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:999px;background:#fff1e6;color:#b2541a;margin-bottom:4px}
 </style>
 
 </head>
@@ -537,13 +541,21 @@ function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }); 
 function runQuiz(opt) {
   var st = { i: 0, level: startLevelFor(opt.lesson), okRun: 0, badRun: 0, correct: 0, attempts: [], bonus: 0, seen: {}, levelUps: 0, times: [] };
   var total = opt.n;
-  next();
+  if (opt.lesson.staged && opt.phase !== PHASE.CHECK) { pickStage(); } else next();
+
+  function pickStage() { // like the worksheet: choose a starting level, then continue to the next ones
+    var per = opt.lesson.perStage || 4;
+    var html = topbar() + '<div class="card"><h2 style="margin-top:0">באיזו רמה מתחילים?</h2><p class="muted">בוחרים רמה. אחרי כל ' + per + ' תרגילים עוברים לרמה הבאה.</p><div class="options">' +
+      STAGE_NAMES.map(function (n, k) { return '<button class="opt" data-k="' + k + '" style="justify-content:flex-start;gap:10px"><span>' + '🌶'.repeat(Math.min(k + 1, 3)) + '</span><span><b>' + n + '</b><br><span class="small muted">' + ['תרגיל פתור לפני כל תרגיל', 'תבנית שממלאים', 'בלי עזרה', 'מספרים גדולים יותר'][k] + '</span></span></button>'; }).join('') + '</div></div>';
+    setApp(html);
+    $all('.opt[data-k]').forEach(function (b) { b.onclick = function () { st.startStage = Number(b.getAttribute('data-k')); total = (4 - st.startStage) * per; st.per = per; next(); }; });
+  }
 
   function next() {
     if (st.i >= total) return finish();
     var item = null;
     for (var tries = 0; tries < 8; tries++) {
-      item = opt.gen.gen(st.level, st.i);
+      item = st.startStage != null ? opt.gen.gen(st.level, st.i, { stage: Math.min(3, st.startStage + Math.floor(st.i / st.per)), j: st.i % st.per }) : opt.gen.gen(st.level, st.i);
       if (!st.seen[item.key]) break;
     }
     st.seen[item.key] = 1;
@@ -907,8 +919,9 @@ ITEM_TYPES.probe = function (item, el) {
 
 /* Fill several numeric blanks (e.g. missing side lengths) */
 ITEM_TYPES.blanks = function (item, el) {
-  el.innerHTML = '<div class="visual">' + item.svg() + '</div>' + item.blanks.map(function (b, i) {
-    return '<div class="row" style="justify-content:center;margin:6px 0"><span>' + b.label + '</span><input class="answer-input" style="max-width:110px;font-size:1.3rem" data-b="' + i + '" inputmode="numeric"> <span>' + (b.unit || '') + '</span></div>';
+  var vis = item.svg();
+  el.innerHTML = (item.visual || '') + (vis ? '<div class="visual">' + vis + '</div>' : '') + item.blanks.map(function (b, i) {
+    return '<div class="row" style="justify-content:center;margin:6px 0"><span>' + b.label + '</span><input class="answer-input' + (b.given ? ' given' : '') + '" style="max-width:130px;font-size:1.3rem" data-b="' + i + '" inputmode="numeric"' + (b.given ? ' value="' + fmt(b.answer) + '" disabled' : '') + '> <span>' + (b.unit || '') + '</span></div>';
   }).join('');
   var inputs = $all('input', el);
   return {
@@ -956,7 +969,13 @@ var ERR = {
   def: { label: 'הגדרת המלבן', rec: 'מלבן = מרובע שארבע זוויותיו ישרות.' },
   count: { label: 'מציאת צורות בתוך סרטוט מורכב', rec: 'לספור בשיטה: קודם צורות "יחידות", אחר כך צירופים של 2, של 3…' },
   missed: { label: 'לא סימן/ה את כל התשובות הנכונות', rec: 'לבדוק כל אפשרות לפני שמסיימים.' },
-  wrong_pick: { label: 'סימן/ה צורה שאינה מתאימה', rec: 'לבדוק את ההגדרה לפני הסימון.' }
+  wrong_pick: { label: 'סימן/ה צורה שאינה מתאימה', rec: 'לבדוק את ההגדרה לפני הסימון.' },
+  pv_sum: { label: 'חיבור לפי ערך המקום (מאות עם מאות…)', rec: 'לכתוב כל מחובר מפורק לפי המקום, ולחבר בכל שורה רק ערכים של אותו מקום.' },
+  count_missed: { label: 'פספוס מלבנים מורכבים בסרטוט', rec: 'לספור לפי הסדר: חלק אחד, שני חלקים, שלושה… ולא לשכוח את המלבן כולו.' },
+  composite: { label: 'זיהוי מלבן שמורכב מכמה חלקים', rec: 'לבדוק אם לצורה הצבועה יש 4 צלעות ו-4 זוויות ישרות.' },
+  polygon: { label: 'מצולע: צורה עם צלעות ישרות', rec: 'מלבן הוא מרובע – צורה עם 4 צלעות ישרות. עיגול ואליפסה אינם מצולעים.' },
+  sides_not_angles: { label: 'מבלבל בין צלעות שוות לזוויות ישרות', rec: 'ההגדרה של מלבן היא על הזוויות: 4 זוויות ישרות.' },
+  carry_digit: { label: 'הספרה שמעבירים מעל הטור', rec: 'לחשב את סכום הטור, ולכתוב מעל הטור הבא את מספר העשרות השלמות בו.' }
 };
 
 /* ================= Arithmetic helpers ================= */
@@ -2095,6 +2114,114 @@ var HOMEWORK = {
       wizdi: ['אמצעי המחשה "חקירת תכונות מלבן" (עמ׳ 40–48)', 'פעילות "צלעות וזוויות במלבן" (עמ׳ 41)'], props: ['מלבני נייר גזורים להנחה על הסרטוט (מדריך למורה)'],
       stuck: ['מומלץ (מדריך למורה): לסרטט ולגזור את המלבנים הקטנים, להניח כל אחד במקומו ולספור; להראות שמלבן גדול מורכב משני קטנים.', 'ילדים שוכחים את המלבן הגדול כולו – סופרים לפי מספר החלקים.', 'שני חלקים סמוכים לא תמיד יוצרים מלבן (צורת "מדרגה").'] });
   }
+})();
+</script>
+
+<script>
+/* =====================================================================
+   Staged practice, like the worksheets: מתון · עם דוגמה → חריף · עם תבנית → חריף מאוד → אתגר.
+   The stage follows the item's place in the practice (i). The number size follows the child's
+   level: level 1 is the adapted version (smaller numbers), 2 is the book's size, 3 is larger.
+   ===================================================================== */
+var STAGE_NAMES = ['מתון · עם דוגמה', 'חריף · עם תבנית', 'חריף מאוד', 'אתגר'];
+function stageOf(i) { return i < 3 ? 0 : i < 7 ? 1 : i < 12 ? 2 : 3; }
+function stageTag(st) { return '<span class="stagetag">' + '🌶'.repeat(Math.min(st + 1, 3)) + ' ' + STAGE_NAMES[st] + '</span><br>'; }
+function exBox(html) { return '<div class="exbox"><div class="small muted">דוגמה פתורה</div>' + html + '</div>'; }
+function staged(item, st) { item.prompt = stageTag(st) + item.prompt; item.stage = st; return item; }
+
+/* ---------- N1: 3 addends, different ways (book task 1) ---------- */
+function n1Set(size) {
+  for (var k = 0; k < 300; k++) {
+    var a = size <= 1 ? [rnd(102, 349), rnd(102, 349), rnd(102, 299)]
+      : size === 2 ? [rnd(105, 989), rnd(105, 989), rnd(105, 989)]
+      : size === 3 ? [rnd(1020, 4980), rnd(1205, 3990), rnd(1100, 3990)]
+      : [rnd(10200, 39800), rnd(12050, 39900), rnd(11000, 29900)];
+    var inf = addInfo(a), carries = inf.steps.filter(function (s) { return s.carryOut; }).length;
+    var okSize = size <= 1 ? inf.sum < 1000 : size === 2 ? inf.sum >= 1000 : true;
+    if (carries >= 1 && okSize && inf.steps.every(function (s) { return s.s < 20; }) && a.every(function (x) { return x % 10; })) return a;
+  }
+  return a;
+}
+function placeParts(a) {
+  var maxLen = Math.max.apply(null, a.map(function (x) { return String(x).length; }));
+  var out = [];
+  for (var p = maxLen - 1; p >= 0; p--) {
+    var P = Math.pow(10, p), parts = a.map(function (x) { return Math.floor(x / P) % 10 * P; });
+    out.push({ p: p, name: PLACE[p].n, parts: parts, sum: parts.reduce(function (s, x) { return s + x; }, 0) });
+  }
+  return out;
+}
+function pvWayHtml(a, upto) { // "like Hadas": add each place value separately, then everything
+  var rows = placeParts(a), total = a.reduce(function (s, x) { return s + x; }, 0);
+  return '<div class="small" style="line-height:1.9">' + rows.map(function (r, k) {
+    return r.name + ': <span class="num">' + r.parts.map(fmt).join(' + ') + ' = ' + (upto == null || k < upto ? '<b>' + fmt(r.sum) + '</b>' : '?') + '</span>';
+  }).join('<br>') + '<br>ביחד: <span class="num">' + rows.map(function (r) { return fmt(r.sum); }).join(' + ') + ' = <b>' + fmt(total) + '</b></span></div>';
+}
+function stagesHtml(a) { // "like Alon"
+  var s1 = a[0] + a[1];
+  return '<div class="small" style="line-height:1.9">שלב 1: <span class="num">' + fmt(a[0]) + ' + ' + fmt(a[1]) + ' = <b>' + fmt(s1) + '</b></span><br>שלב 2: <span class="num">' + fmt(s1) + ' + ' + fmt(a[2]) + ' = <b>' + fmt(s1 + a[2]) + '</b></span></div>';
+}
+function n1PvItem(a, st, key) {
+  var rows = placeParts(a), total = addInfo(a).sum;
+  var blanks = rows.map(function (r, k) { return { label: r.name + ': <span class="num">' + r.parts.map(fmt).join(' + ') + ' =</span>', answer: r.sum, given: st === 0 && k === 0 }; });
+  blanks.push({ label: 'ביחד:', answer: total });
+  return staged({ key: key, type: 'blanks', skill: 'חיבור לפי המבנה העשרוני – כמו הדס (משימה 1ב)', addends: a,
+    prompt: 'פתרו את ' + exprAdd(a) + ' <b>לפי המבנה העשרוני</b>: מחברים כל ערך מקום בנפרד, ובסוף מחברים הכול.',
+    visual: st === 0 ? exBox(exprAdd([231, 412, 153]) + pvWayHtml([231, 412, 153])) : '', svg: function () { return ''; }, blanks: blanks,
+    check: function (v) { for (var k = 0; k < rows.length; k++) if (v[k] !== rows[k].sum) return { ok: false, err: 'pv_sum' }; return v[rows.length] === total ? { ok: true } : { ok: false, err: 'calc' }; },
+    answerText: rows.map(function (r) { return fmt(r.sum); }).join(' + ') + ' = ' + fmt(total),
+    hint: 'בכל שורה מחברים רק ערכים של אותו מקום: מאות עם מאות, עשרות עם עשרות.', hintByErr: { pv_sum: 'בדקו את החיבור בכל שורה בנפרד.', calc: 'בשורה האחרונה מחברים את כל התוצאות של השורות.' },
+    explain: function () { return pvWayHtml(a); } }, st);
+}
+function n1StagesItem(a, st, key) {
+  var s1 = a[0] + a[1], total = s1 + a[2];
+  return staged({ key: key, type: 'blanks', skill: 'חיבור בשלבים – כמו אלון (משימה 1ב)', addends: a,
+    prompt: 'פתרו את ' + exprAdd(a) + ' <b>בשלבים</b>: קודם שני המחוברים הראשונים, ואז מוסיפים את השלישי.',
+    visual: st === 0 ? exBox(exprAdd([231, 412, 153]) + stagesHtml([231, 412, 153])) : '', svg: function () { return ''; },
+    blanks: [{ label: 'שלב 1: <span class="num">' + fmt(a[0]) + ' + ' + fmt(a[1]) + ' =</span>', answer: s1 }, { label: 'שלב 2: <span class="num">? + ' + fmt(a[2]) + ' =</span>', answer: total }],
+    check: function (v) { if (v[0] !== s1) return { ok: false, err: diagnoseAdd([a[0], a[1]], v[0]).err || 'calc' }; return v[1] === total ? { ok: true } : { ok: false, err: v[1] === a[0] + a[2] || v[1] === s1 ? 'word' : (diagnoseAdd([s1, a[2]], v[1]).err || 'calc') }; },
+    answerText: fmt(s1) + ', ' + fmt(total), hint: 'בשלב 2 מחברים את התוצאה של שלב 1 עם המחובר השלישי.', hintByErr: { word: 'בשלב 2 מוסיפים את המחובר השלישי לתוצאה של שלב 1.' },
+    explain: function () { return stagesHtml(a); } }, st);
+}
+function n1ColumnItem(a, st, key) {
+  var it = addItem(a, key, { skill: 'חיבור במאונך – כמו נעמה (משימה 1ב)' });
+  if (st === 0) it.visual = exBox(exprAdd([256, 418, 135]) + pvTable([256, 418, 135]));
+  return staged(it, st);
+}
+function n1AloneItem(a, st, key) {
+  var total = addInfo(a).sum;
+  return staged({ key: key, type: 'num', skill: 'חיבור 3 מחוברים – בדרך שבוחרים', addends: a,
+    prompt: 'פתרו בדרך שנוחה לכם (אפשר במחברת):<br>' + exprAdd(a) + ' = ?',
+    check: function (v) { return diagnoseAdd(a, v); }, answerText: fmt(total), hint: 'בחרו דרך: לפי המבנה העשרוני, בשלבים או במאונך.',
+    explain: function () { return explainAddition(a); } }, st);
+}
+var WORD_N1C = [
+  function (a) { return 'לטקס בבית הספר הגיעו ' + N(a[0]) + ' תלמידים, ' + N(a[1]) + ' הורים ו-' + N(a[2]) + ' אורחים' + (a[3] ? ', ועוד ' + N(a[3]) + ' מורים' : '') + '. כמה אנשים הגיעו בסך הכול?'; },
+  function (a) { return 'שלוש משאיות' + (a[3] ? ' (ועוד טנדר)' : '') + ' הובילו ארגזים: ' + a.map(N).join(', ') + ' ארגזים. כמה ארגזים הובילו ביחד?'; },
+  function (a) { return 'בספרייה יש ' + N(a[0]) + ' ספרי קריאה, ' + N(a[1]) + ' ספרי מדע ו-' + N(a[2]) + ' חוברות' + (a[3] ? ', ועוד ' + N(a[3]) + ' עיתונים' : '') + '. כמה פריטים יש בסך הכול?'; }
+];
+function n1WordItem(a, st, key) {
+  var total = a.reduce(function (s, x) { return s + x; }, 0);
+  return staged({ key: key, type: 'num', skill: 'בעיה עם 3 נתונים (משימה 1א)', addends: a, prompt: pick(WORD_N1C)(a),
+    check: function (v) { if (v === total) return { ok: true }; for (var i = 0; i < a.length; i++) if (v === total - a[i]) return { ok: false, err: 'word' }; return a.length === 3 ? diagnoseAdd(a, v) : { ok: false, err: 'calc' }; },
+    answerText: fmt(total), hint: 'כתבו תרגיל חיבור עם <b>כל</b> הנתונים, ופתרו בדרך שנוחה לכם.', hintByErr: { word: 'יש בבעיה ' + a.length + ' נתונים. חיברתם את כולם?' },
+    explain: function () { return '<p>התרגיל: ' + exprAdd(a) + '</p>' + (a.length === 3 ? explainAddition(a) : '<p>' + fmt(total) + '</p>'); } }, st);
+}
+function genN1(level, i, sg) {
+  var st = sg ? sg.stage : 2, j = sg ? sg.j : i % 4; // without a stage (check at the next lesson): no help
+  var size = Math.min(4, level + (st === 3 ? 1 : 0)), a = n1Set(size), key = 'n1s' + st + '_' + j + '_' + a.join('_');
+  if (st === 0) return [n1PvItem, n1StagesItem, n1ColumnItem, n1PvItem][j](a, st, key);
+  if (st === 1) return [n1PvItem, n1StagesItem, n1ColumnItem, n1WordItem][j](a, st, key);
+  if (st === 2) {
+    if (j === 2) { var m = mcAdd(a, key); m.skill = 'בדיקת התשובה (משימה 1ג)'; m.prompt = 'שלושה ילדים פתרו את ' + exprAdd(a) + ' וקיבלו תוצאות שונות. מי צדק?'; return staged(m, st); }
+    return [n1AloneItem, n1WordItem, null, n1AloneItem][j](a, st, key);
+  }
+  if (j === 0) return n1WordItem(a.concat([rnd(1100, 3900)]), st, key + 'w4'); // challenge: four data
+  return [null, n1ColumnItem, n1PvItem, n1AloneItem][j](a, st, key);
+}
+
+(function () {
+  var L = lessonById('N1'); if (L) { L.gen = genN1; L.staged = true; L.perStage = 4; }
 })();
 </script>
 
