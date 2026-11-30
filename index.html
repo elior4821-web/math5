@@ -160,7 +160,37 @@ body.wide .card{padding:18px}
 .report{max-width:760px;margin:0 auto;background:#fff;padding:26px;border-radius:16px}
 .report table{border-collapse:collapse;width:100%}
 .report td,.report th{border:1px solid var(--line);padding:6px 8px;text-align:right}
+.lcard{border-inline-start:6px solid var(--n, #2b63c9)}
+.lcard.track-g{border-inline-start-color:#7a44c8}
+.lcard.lnext{box-shadow:0 0 0 3px #17845a55, var(--shadow)}
+.lcard h3{margin:8px 0 10px;font-size:1.25rem}
+.lbtns{display:flex;flex-wrap:wrap;gap:8px}
+.lbtns .btn{font-size:1rem;padding:10px 14px}
+.lbtns .btn[disabled]{opacity:.45}
+.lhw{margin-top:10px;text-align:right}
+details.past summary{cursor:pointer;padding:4px 0}
+details.past .lcard{box-shadow:none;border:1px solid #ddd;margin-top:10px}
+.guide{line-height:1.6}
+.guide h1{font-size:1.6rem;margin:0 0 4px}
+.guide h2{font-size:1.25rem;margin:18px 0 6px}
+.guide h3{font-size:1.1rem;margin:14px 0 6px}
+.guide ul.check{list-style:none;padding-inline-start:0}
+.guide ul.check li::before{content:"☐ ";font-size:1.1em}
+.guide .tbl{overflow-x:auto}
+.guide table{border-collapse:collapse;width:100%;font-size:.95rem}
+.guide th,.guide td{border:1px solid #ddd;padding:6px 8px;vertical-align:top;text-align:right}
+.guide th{background:#f3f1ec}
+.guide td.min{white-space:nowrap;font-weight:600;direction:ltr;text-align:center}
+.guide a{word-break:break-all}
+.pmini{width:100%;aspect-ratio:210/297;overflow:hidden;position:relative;margin-bottom:8px;border:1px solid #ddd;border-radius:8px}
+.pmini .poster{position:absolute;inset:0;border-top:14px solid;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:14px 10px;text-align:center}
+.pmini .p-sub{font-size:.72rem;color:#555}.pmini .p-title{font-size:1.5rem;font-weight:700}
+.pmini .p-qr{width:78%}.pmini .p-qr svg{width:100%;height:auto;display:block}.pmini .p-foot{font-size:.72rem;font-weight:500}
 @media print{
+  body.print-lessonqr .posters-sec{display:none!important}
+  .guide{box-shadow:none;padding:0}
+  .guide table{font-size:10.5pt}
+  .guide tr{break-inside:avoid}
   body{background:#fff}
   .no-print{display:none!important}
   #app{max-width:none;padding:0}
@@ -185,6 +215,7 @@ body.wide .card{padding:18px}
   var Q = new URLSearchParams(location.search);
   window.API_URL = "https://script.google.com/macros/s/AKfycbxgrIiEUME66CRFM8By_VTeMICCmplj1JEyvYtPD5NjT4u_IacODtqDoHb4TZYeztSa/exec";
   window.HOSTED_URL = "https://elior4821-web.github.io/math5/";
+  window.CONTENT_V = "b800258d63";
   var BOOT = {
     lesson: /^[NG]\d{1,2}$/.test(Q.get('l') || '') ? Q.get('l') : '',
     teacher: Q.get('t') ? '1' : '',
@@ -2308,7 +2339,7 @@ function genN2(level, i, sg) {
 <script>
 /* ================= Teacher mode ================= */
 var Teacher = (function () {
-  var T = { token: null, data: null, tab: 'today', appUrl: BOOT.appUrl, current: { N: '', G: '' } };
+  var T = { token: null, data: null, tab: 'lessons', appUrl: BOOT.appUrl, current: { N: '', G: '' } };
 
   function start() {
     document.body.classList.add('wide');
@@ -2343,7 +2374,7 @@ var Teacher = (function () {
         var want = BOOT.set; BOOT.set = '';
         return api('api_setCurrent', T.token, want).catch(function () { toast('צריך לעדכן את השרת כדי להפעיל קוד קבוע'); return null; }).then(function (c2) {
           if (!c2) return;
-          T.current = c2; T.tab = 'today';
+          T.current = c2; T.tab = 'lessons';
           var L = lessonById(want);
           toast('✓ הקוד הקבוע של ' + trackName(want.charAt(0)) + ' מוביל עכשיו ל: ' + (L ? L.title : want), 4500);
         });
@@ -2351,14 +2382,14 @@ var Teacher = (function () {
     });
   }
 
-  var TABS = [['today', 'שיעור היום'], ['intro', 'הקניה'], ['map', 'מפת כיתה'], ['groups', 'קבוצות לפרטני'], ['qr', 'QR להדפסה'], ['settings', 'הגדרות']];
+  var TABS = [['lessons', '📚 שיעורים'], ['today', 'שיעור היום'], ['intro', 'הקניה'], ['map', 'מפת כיתה'], ['groups', 'קבוצות לפרטני'], ['qr', 'QR ופוסטרים'], ['docs', 'רצף ואפיון'], ['settings', 'הגדרות']];
   function menu() {
     var html = '<div class="spread no-print"><h1>מתמטיקה ה׳ – מצב מורה</h1><button class="btn small ghost" id="logoutT">יציאה</button></div>' +
       '<div class="tabs no-print">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (T.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="tview"></div>';
     setApp(html);
     $all('.tabs button').forEach(function (b) { b.onclick = function () { T.tab = b.getAttribute('data-t'); menu(); }; });
-    $('#logoutT').onclick = function () { store('math5_tt', null); T.token = null; loginScreen(); };
-    ({ today: today, intro: introList, map: classMap, groups: groups, qr: qrPage, settings: settings })[T.tab]($('#tview'));
+    $('#logoutT').onclick = function () { store('math5_tt', null); T.token = null; CK = null; loginScreen(); };
+    (({ lessons: lessonsTab, today: today, intro: introList, map: classMap, groups: groups, qr: qrPage, docs: docsTab, settings: settings })[T.tab] || lessonsTab)($('#tview'));
   }
 
   /* ---------- Today's lesson (fixed QR per subject) ---------- */
@@ -2595,13 +2626,130 @@ var Teacher = (function () {
     try { var q = qrcode(0, 'M'); q.addData(text); q.make(); return '<img alt="QR" src="' + q.createDataURL(cell || 6, 8) + '" style="width:' + ((cell || 6) * 33) + 'px;max-width:100%;image-rendering:pixelated">'; }
     catch (e) { return '<p class="small">' + esc(text) + '</p>'; }
   }
+  /* ---------- Teacher-only content: encrypted files on the site, key from the server after login ---------- */
+  var CK = null;
+  var CONTENT_BASE = window.HOSTED_URL || 'https://elior4821-web.github.io/math5/';
+  function b64bytes(s) { var bin = atob(String(s).trim()), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  function contentKey() {
+    if (CK) return Promise.resolve(CK);
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('הדפדפן לא תומך בפתיחת התוכן המוגן'));
+    return api('api_contentKey', T.token).then(function (k) {
+      if (!k) throw new Error('צריך לעדכן את השרת כדי לפתוח את התוכן');
+      return crypto.subtle.importKey('raw', b64bytes(k), 'AES-GCM', false, ['decrypt']);
+    }, function (e) { if (/לא מוכרת/.test(errMsg(e))) throw new Error('צריך לעדכן את השרת כדי לפתוח את התוכן המוגן'); throw e; }).then(function (key) { CK = key; return key; });
+  }
+  function loadContent(name) {
+    return Promise.all([contentKey(), fetch(CONTENT_BASE + 'c/' + name + '.txt?v=' + (window.CONTENT_V || ''), { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('הקובץ לא נמצא'); return r.text(); })])
+      .then(function (x) { var b = b64bytes(x[1]); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, x[0], b.slice(12)); })
+      .then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+
+  /* ---------- Lessons: one card per lesson, by date ---------- */
+  // date = the day the lesson is taught; tool/guide = there is a projection tool and teacher instructions for it
+  var PLAN = [
+    { id: 'G1', date: '2026-11-26' },
+    { id: 'N1', date: '2026-12-01', tool: true, guide: true },
+    { id: 'G2', date: '2026-12-03', tool: true, guide: true },
+    { id: 'N2', date: '2026-12-04', tool: true, guide: true }
+  ];
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function lessonCard(P, opts) {
+    var L = lessonById(P.id); if (!L) return '';
+    var live = T.current && T.current[L.track] === L.id, isToday = P.date === todayIso();
+    var badge = (isToday ? '<span class="pill ok">היום</span> ' : opts.next ? '<span class="pill">השיעור הבא</span> ' : '') + (live ? '<span class="pill ok">✓ פעיל בברקוד הקבוע</span>' : '');
+    return '<div class="card lcard track-' + L.track.toLowerCase() + (isToday || opts.next ? ' lnext' : '') + '">' +
+      '<div class="spread"><div>' + trackPill(L.track) + ' <span class="muted">' + esc(L.day) + ' · עמ׳ ' + esc(L.pages) + '</span></div><div>' + badge + '</div></div>' +
+      '<h3>' + (L.track === 'N' ? 'מס׳ ' : 'גאו׳ ') + L.order + ' – ' + esc(L.title) + '</h3>' +
+      '<div class="lbtns">' +
+      (P.tool ? '<button class="btn" data-tool="' + L.id + '">🖥️ כלי השיעור</button>' : '') +
+      (P.guide ? '<button class="btn ghost" data-guide="' + L.id + '">📋 הוראות למורה</button>' : '') +
+      '<button class="btn ghost" data-act="' + L.id + '"' + (live ? ' disabled' : '') + '>▶ הפעלה בברקוד הקבוע</button>' +
+      '<button class="btn ghost" data-qr="' + L.id + '">🔳 QR לשיעור</button>' +
+      '<button class="btn ghost" data-slides="' + L.id + '">🎞️ מצגת המחשה</button>' +
+      '</div>' +
+      (L.homework && L.homework.length ? '<div class="small lhw">📒 <b>שיעורי בית:</b> ' + L.homework.map(esc).join(' · ') + '</div>' : '') +
+      '</div>';
+  }
+  function lessonsTab(el) {
+    var t = todayIso(), plan = PLAN.filter(function (p) { return lessonById(p.id) && lessonById(p.id).active; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var up = plan.filter(function (p) { return p.date >= t; }), past = plan.filter(function (p) { return p.date < t; }).reverse();
+    var html = '<p class="muted">כל שיעור בכרטיס אחד: כלי השיעור להקרנה (נפתח בלשונית חדשה, F = מסך מלא), הוראות למורה לקריאה לפני השיעור, והפעלת הברקוד הקבוע.</p>';
+    html += up.length ? up.map(function (p, i) { return lessonCard(p, { next: i === 0 && p.date !== t }); }).join('') : '<div class="card"><p class="muted">אין כרגע שיעורים מתוכננים. השיעורים הבאים יופיעו כאן כשיהיו מוכנים.</p></div>';
+    if (past.length) html += '<details class="card past"><summary><b>שיעורים שעברו (' + past.length + ')</b></summary>' + past.map(function (p) { return lessonCard(p, {}); }).join('') + '</details>';
+    el.innerHTML = html;
+    $all('[data-tool]', el).forEach(function (b) { b.onclick = function () { openTool(b.getAttribute('data-tool')); }; });
+    $all('[data-guide]', el).forEach(function (b) { b.onclick = function () { showGuide(b.getAttribute('data-guide')); }; });
+    $all('[data-qr]', el).forEach(function (b) { b.onclick = function () { bigQr(lessonById(b.getAttribute('data-qr'))); }; });
+    $all('[data-slides]', el).forEach(function (b) { b.onclick = function () { slides(lessonById(b.getAttribute('data-slides'))); }; });
+    $all('[data-act]', el).forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-act'); b.disabled = true;
+        api('api_setCurrent', T.token, id).then(function (c) { T.current = c; toast('✓ הקוד הקבוע של ' + trackName(id.charAt(0)) + ' מוביל עכשיו ל: ' + lessonById(id).title, 3500); menu(); })
+          .catch(function (e) { b.disabled = false; toast(errMsg(e)); });
+      };
+    });
+  }
+  function openTool(id) {
+    // open the tab right away (inside the click), then fill it once the content is decrypted
+    var w = window.open('', '_blank');
+    if (!w) { toast('הדפדפן חסם חלון חדש. אשרו חלונות קופצים לאתר ונסו שוב.', 4000); return; }
+    try { w.document.write('<!doctype html><meta charset="utf-8"><title>טוען…</title><body dir="rtl" style="font-family:Arial;font-size:28px;padding:40px">טוען את כלי השיעור…</body>'); } catch (e) {}
+    loadContent('tool-' + id).then(function (html) {
+      var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      w.location.replace(url);
+    }).catch(function (e) { try { w.close(); } catch (x) {} toast(errMsg(e), 4000); });
+  }
+  function showGuide(id) {
+    var L = lessonById(id);
+    setApp('<div class="spread no-print"><button class="btn small ghost" id="bk">→ חזרה לשיעורים</button><div class="row"><button class="btn small ghost" id="gtool">🖥️ כלי השיעור</button><button class="btn small" id="gpr">🖨️ הדפסה</button></div></div><div class="card guide" id="gbody"><p class="muted">טוען…</p></div>');
+    $('#bk').onclick = function () { T.tab = 'lessons'; menu(); };
+    $('#gpr').onclick = function () { window.print(); };
+    $('#gtool').onclick = function () { openTool(id); };
+    loadContent('guide-' + id).then(function (h) { $('#gbody').innerHTML = h; document.title = 'הוראות למורה – ' + (L ? L.title : id); })
+      .catch(function (e) { $('#gbody').innerHTML = '<p>' + esc(errMsg(e)) + '</p>'; });
+  }
+  function bigQr(L) {
+    setApp('<div class="slide card"><div class="spread no-print"><button class="btn small ghost" id="exit">✕ סגירה</button></div><div class="stage">' + trackPill(L.track) +
+      '<h1>' + esc(L.title) + '</h1>' + qrImg(lessonUrl(L), 12) + '<div class="lead">סורקים במצלמה של הטלפון</div></div></div>');
+    $('#exit').onclick = menu;
+  }
+
+  /* ---------- Sequence & spec ---------- */
+  function docsTab(el) {
+    var which = T.doc || 'seq';
+    el.innerHTML = '<div class="spread no-print"><div class="row"><button class="btn small' + (which === 'seq' ? '' : ' ghost') + '" data-doc="seq">רצף המחצית</button><button class="btn small' + (which === 'spec' ? '' : ' ghost') + '" data-doc="spec">איך המערכת עובדת</button></div><button class="btn small ghost" id="dpr">🖨️ הדפסה</button></div><div class="card guide" id="dbody"><p class="muted">טוען…</p></div>';
+    $all('[data-doc]', el).forEach(function (b) { b.onclick = function () { T.doc = b.getAttribute('data-doc'); docsTab(el); }; });
+    $('#dpr').onclick = function () { window.print(); };
+    loadContent(which).then(function (h) { $('#dbody').innerHTML = h; }).catch(function (e) { $('#dbody').innerHTML = '<p>' + esc(errMsg(e)) + '</p>'; });
+  }
+
+  /* ---------- QR & posters ---------- */
+  function posterHtml(kind) {
+    var P = { N: ['מספרים טבעיים', 'שלישי ושישי', '#2f6fde', subjectUrl('N'), 'הקוד הזה תמיד פותח את השיעור של היום'],
+      G: ['גאומטריה', 'חמישי', '#8a4fd6', subjectUrl('G'), 'הקוד הזה תמיד פותח את השיעור של היום'],
+      A: ['כל השיעורים שלי', 'כניסה כללית', '#17845a', T.appUrl || BOOT.appUrl, 'השיעורים שלי, השלמות ותרגול חזרה'] }[kind];
+    var q = qrcode(0, 'M'); q.addData(P[3]); q.make();
+    return '<div class="poster" style="border-top-color:' + P[2] + '"><div class="p-sub">מתמטיקה ה׳ · ' + esc(P[1]) + '</div><div class="p-title" style="color:' + P[2] + '">' + esc(P[0]) + '</div>' +
+      '<div class="p-sub">' + esc(P[4]) + '</div><div class="p-qr">' + q.createSvgTag({ cellSize: 10, margin: 4, scalable: true }) + '</div><div class="p-foot">סורקים במצלמה של הטלפון ומתחילים לתרגל</div></div>';
+  }
+  function printPoster(kind) {
+    var w = window.open('', '_blank');
+    if (!w) { toast('הדפדפן חסם חלון חדש. אשרו חלונות קופצים לאתר ונסו שוב.', 4000); return; }
+    w.document.write('<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>פוסטר QR</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet"><style>' +
+      '@page{size:A4;margin:0}body{margin:0;font-family:Rubik,Arial,sans-serif;color:#22303c}.poster{width:210mm;height:296mm;box-sizing:border-box;padding:16mm 14mm;border-top:10mm solid;display:flex;flex-direction:column;align-items:center;gap:5mm;text-align:center}' +
+      '.p-sub{font-size:24px;color:#555}.p-title{font-size:64px;font-weight:700;line-height:1.1}.p-qr{width:150mm;margin-top:6mm}.p-qr svg{width:100%;height:auto;display:block}.p-foot{font-size:26px;font-weight:500;margin-top:4mm}</style></head><body>' +
+      posterHtml(kind) + '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+    w.document.close();
+  }
   function qrPage(el) {
     var ls = LESSONS.filter(function (l) { return l.active && !l.review; });
-    var html = '<div class="spread no-print"><p class="muted">הדפיסו ותלו בכיתה, או הקרינו על הלוח. כל קוד פותח את השיעור ישירות.</p><button class="btn small" onclick="window.print()">הדפסה</button></div><div class="qr-grid">';
-    html += ls.map(function (l) { return '<div class="qr-card">' + trackPill(l.track) + '<h3>' + esc(l.title) + '</h3><div class="small muted">' + esc(l.day) + ' · עמ׳ ' + l.pages + '</div>' + qrImg(lessonUrl(l), 5) + '</div>'; }).join('');
-    html += '<div class="qr-card"><span class="pill ok">כללי</span><h3>כל השיעורים שלי</h3><div class="small muted">כניסה כללית</div>' + qrImg(T.appUrl || BOOT.appUrl, 5) + '</div></div>';
-    html += '<div class="card no-print"><h3>שיעורים מתוכננים (עוד לא נבנו)</h3><p class="small">' + LESSONS.filter(function (l) { return !l.active; }).map(function (l) { return esc(l.title); }).join(' · ') + '</p></div>';
+    var html = '<div class="posters-sec"><h3>פוסטרים קבועים לתלייה בכיתה (A4)</h3><p class="muted">הקוד הקבוע של כל מקצוע מוביל לשיעור שהופעל בכרטיס השיעור. מדפיסים פעם אחת.</p><div class="qr-grid posters">' +
+      ['N', 'G', 'A'].map(function (k) { return '<div class="qr-card"><div class="pmini">' + posterHtml(k) + '</div><button class="btn small no-print" data-pp="' + k + '">🖨️ הדפסת פוסטר</button></div>'; }).join('') + '</div>';
+    html += '<div class="spread" style="margin-top:18px"><h3>QR לכל שיעור</h3><button class="btn small ghost no-print" id="qpr">🖨️ הדפסת כל הקודים</button></div><div class="qr-grid" id="lessonqr">';
+    html += ls.map(function (l) { return '<div class="qr-card">' + trackPill(l.track) + '<h3>' + esc(l.title) + '</h3><div class="small muted">' + esc(l.day) + ' · עמ׳ ' + l.pages + '</div>' + qrImg(lessonUrl(l), 5) + '</div>'; }).join('') + '</div>';
     el.innerHTML = html;
+    $all('[data-pp]', el).forEach(function (b) { b.onclick = function () { printPoster(b.getAttribute('data-pp')); }; });
+    $('#qpr').onclick = function () { document.body.classList.add('print-lessonqr'); window.print(); setTimeout(function () { document.body.classList.remove('print-lessonqr'); }, 500); };
   }
 
   /* ---------- Settings ---------- */
