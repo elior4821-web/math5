@@ -2123,6 +2123,7 @@ var HOMEWORK = {
    The stage follows the item's place in the practice (i). The number size follows the child's
    level: level 1 is the adapted version (smaller numbers), 2 is the book's size, 3 is larger.
    ===================================================================== */
+var genG2Old, genN2Old;
 var STAGE_NAMES = ['מתון · עם דוגמה', 'חריף · עם תבנית', 'חריף מאוד', 'אתגר'];
 function stageOf(i) { return i < 3 ? 0 : i < 7 ? 1 : i < 12 ? 2 : 3; }
 function stageTag(st) { return '<span class="stagetag">' + '🌶'.repeat(Math.min(st + 1, 3)) + ' ' + STAGE_NAMES[st] + '</span><br>'; }
@@ -2220,8 +2221,87 @@ function genN1(level, i, sg) {
   return [null, n1ColumnItem, n1PvItem, n1AloneItem][j](a, st, key);
 }
 
+
+/* ---------- G2: properties of the rectangle + rectangles in a composite drawing (book tasks 3–4) ---------- */
+COMP.five = [[0, 0, 44, 70], [44, 0, 44, 70], [88, 0, 44, 70], [132, 0, 44, 70], [176, 0, 44, 70]];
+COMP.lshape3 = [[0, 0, 110, 90], [110, 0, 110, 45], [110, 45, 55, 45], [165, 45, 55, 45]];
+function g2Layout(level, st) {
+  var pool = st === 3 ? ['six', 'side3', 'five', 'lshape3'] : level <= 1 ? ['two', 'three', 'side'] : level === 2 ? ['three', 'side', 'grid4', 'four'] : ['grid4', 'four', 'side3', 'lshape3'];
+  return pick(pool);
+}
+function bySize(rects) { var by = {}; rects.forEach(function (r) { by[r.n] = (by[r.n] || 0) + 1; }); return by; }
+function partWord(n) { return n === 1 ? 'מחלק אחד' : 'מ-' + n + ' חלקים'; }
+function countExample() { var c = COMP.two, r = compRects(c); return exBox(compSVG(c, null, { max: 200 }) + '<div class="small">חלק אחד: 2 · שני חלקים: 1 · <b>סה״כ 3 מלבנים</b></div>'); }
+function g2CountItem(lay, st, key, templ) {
+  var cells = COMP[lay], rects = compRects(cells), by = bySize(rects), sizes = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+  if (templ) {
+    var blanks = sizes.map(function (n) { return { label: 'מלבנים ' + partWord(n) + ':', answer: by[n] }; }).concat([{ label: 'סה״כ:', answer: rects.length }]);
+    return staged({ key: key, type: 'blanks', skill: 'מלבנים בסרטוט מורכב – ספירה בשיטה (משימה 4)', prompt: 'כמה מלבנים יש בסרטוט? סופרים לפי מספר החלקים.',
+      visual: st === 0 ? countExample() : '', svg: function () { return compSVG(cells, null); }, blanks: blanks,
+      check: function (v) { for (var k = 0; k < sizes.length; k++) if (v[k] !== by[sizes[k]]) return { ok: false, err: 'count_missed' }; return v[sizes.length] === rects.length ? { ok: true } : { ok: false, err: 'calc' }; },
+      answerText: sizes.map(function (n) { return by[n] + ' ' + partWord(n); }).join(', ') + ' → ' + rects.length,
+      hint: 'כמה מלבנים מחלק אחד? ואז: אילו שני חלקים צמודים יוצרים יחד מלבן?', hintByErr: { count_missed: 'בדקו כל שורה: האם מצאתם את כל המלבנים בגודל הזה? אל תשכחו את המלבן כולו.', calc: 'בשורה האחרונה מחברים את כל המספרים.' },
+      explain: function () { return '<p>' + sizes.map(function (n) { return by[n] + ' מלבנים ' + partWord(n); }).join(' + ') + ' = <b>' + rects.length + '</b></p>'; } }, st);
+  }
+  return staged({ key: key, type: 'num', skill: 'מלבנים בסרטוט מורכב (משימה 4)', prompt: 'כמה מלבנים יש בסרטוט? ספרו גם מלבנים שמורכבים מכמה חלקים.', visual: '<div class="visual">' + compSVG(cells, null) + '</div>',
+    check: function (v) { return v === rects.length ? { ok: true } : { ok: false, err: v < rects.length ? 'count_missed' : 'count' }; }, answerText: String(rects.length),
+    hint: 'סופרים לפי הסדר: חלק אחד, שני חלקים, שלושה… ובסוף המלבן כולו.', hintByErr: { count_missed: 'חסרים מלבנים. חפשו מלבנים שמורכבים מכמה חלקים, וגם את המלבן הגדול.' },
+    explain: function () { return '<p>' + sizes.map(function (n) { return by[n] + ' ' + partWord(n); }).join(' + ') + ' = <b>' + rects.length + '</b></p>'; } }, st);
+}
+function genG2(level, i, sg) {
+  var st = sg ? sg.stage : 2, j = sg ? sg.j : i % 4, lay = g2Layout(level, st), key = 'g2s' + st + '_' + j + '_' + lay + i;
+  var R = level <= 1 ? [0, 15] : [0, 25, -30, 40];
+  if (st === 0) {
+    if (j === 0) return g2CountItem(lay, st, key, true);
+    if (j === 1) { var it = sidesItem(level, i, R, 'משימה 3א'); it.visual = exBox('<div class="small">במלבן צלעות נגדיות שוות: אם צלע אחת 9 ס״מ, גם הצלע שמולה 9 ס״מ.</div>'); return staged(it, st); }
+    if (j === 2) { var p = genG2Old(level, 1); p.visual = exBox('<div class="small">חלק צבוע הוא מלבן רק אם יש לו 4 צלעות ו-4 זוויות ישרות. שני חלקים בצורת "מדרגה" – לא מלבן.</div>') + p.visual; return staged(p, st); }
+    return g2CountItem(lay, st, key, true);
+  }
+  if (st === 1) return [function () { return g2CountItem(lay, st, key, true); }, function () { return staged(sidesItem(level, i, R, 'משימה 3א'), st); }, function () { return staged(genG2Old(level, 3), st); }, function () { return staged(genG2Old(level, 1), st); }][j]();
+  if (st === 2) return [function () { return g2CountItem(lay, st, key, false); }, function () { return staged(genG2Old(level, 4), st); }, function () { return staged(genG2Old(Math.max(2, level), 1), st); }, function () { return g2CountItem(g2Layout(Math.min(3, level + 1), 2), st, key + 'b', false); }][j]();
+  return [function () { return g2CountItem(lay, st, key, false); }, function () { return g2CountItem(lay, st, key, true); }, function () { return staged(sidesItem(3, i, [20, -35, 45], 'משימה 3א'), st); }, function () { return g2CountItem('six', st, key + 'six', false); }][j]();
+}
+
+/* ---------- N2: column sum of 20 and more – carrying 2 (book tasks 2–3) ---------- */
+function n2Set(level, st) {
+  if (st === 3) { for (var k = 0; k < 300; k++) { var a = [rnd(10050, 29989), rnd(1005, 9989), rnd(1005, 9989), rnd(305, 989)]; if (addInfo(a).steps.filter(function (s) { return s.s >= 20; }).length >= 2) return shuffle(a); } return a; }
+  return n2Addends(Math.max(1, Math.min(3, level)));
+}
+var N2EX = [1457, 2368, 1179];
+function n2ColumnItem(a, st, key) { var it = addItem(a, key, { skill: 'חיבור במאונך – טור 20 ומעלה (משימות 2א, 3)' }); if (st === 0) it.visual = exBox(exprAdd(N2EX) + pvTable(N2EX)); return staged(it, st); }
+function n2ColumnStepItem(a, st, key) { // template: the first column, written out
+  var s0 = addInfo(a).steps[0], digits = a.map(function (x) { return x % 10; });
+  return staged({ key: key, type: 'blanks', skill: 'סכום הטור: מה כותבים ומה מעבירים', addends: a,
+    prompt: 'בתרגיל ' + exprAdd(a) + '<br>השלימו את מה שקורה <b>בטור היחידות</b>:',
+    visual: st === 0 ? exBox('<div class="small">ב-' + exprAdd(N2EX) + ': יחידות <span class="num">7 + 8 + 9 = 24</span> → כותבים <b>4</b>, מעבירים <b>2</b> לעשרות.</div>') : '',
+    svg: function () { return ''; },
+    blanks: [{ label: '<span class="num">' + digits.join(' + ') + ' =</span>', answer: s0.s }, { label: 'כותבים בטור היחידות:', answer: s0.write }, { label: 'מעבירים לטור העשרות:', answer: s0.carryOut }],
+    check: function (v) { if (v[0] !== s0.s) return { ok: false, err: 'calc' }; if (v[1] !== s0.write) return { ok: false, err: 'place_value' }; return v[2] === s0.carryOut ? { ok: true } : { ok: false, err: v[2] === 1 ? 'carry20' : 'carry_digit' }; },
+    answerText: s0.s + ' → כותבים ' + s0.write + ', מעבירים ' + s0.carryOut, hint: 'כמה עשרות שלמות יש בסכום הטור? אותן מעבירים.', hintByErr: { carry20: 'בסכום של 20 ומעלה יש יותר מעשרת אחת. כמה?', place_value: 'כותבים רק את ספרת היחידות של הסכום.' },
+    explain: function () { return '<p><span class="num">' + digits.join(' + ') + ' = ' + s0.s + '</span> = ' + s0.carryOut + ' עשרות ו-' + s0.write + ' יחידות.</p>'; } }, st);
+}
+function n2OmarItem(a, st, key) { var it = genN2Old(2, 1); if (it.type !== 'blanks') return n2ColumnItem(a, st, key); if (st === 0) it.visual = exBox('<div class="small">ב-' + exprAdd(N2EX) + ': מעל העשרות <b>2</b> (כי 7+8+9 = 24), מעל המאות <b>2</b> (כי 2+5+6+7 = 20).</div>'); return staged(it, st); }
+function n2RegroupItem(st, key) {
+  var n = rnd(20, 29), place = pick([['יחידות', 'עשרות'], ['עשרות', 'מאות'], ['מאות', 'אלפים']]);
+  return staged({ key: key + n, type: 'blanks', skill: 'המרה: 20 ומעלה', prompt: 'בטור ה' + place[0] + ' יצא <b>' + n + '</b>. השלימו:',
+    visual: st === 0 ? exBox('<div class="small">23 יחידות = 2 עשרות ו-3 יחידות</div>') : '', svg: function () { return ''; },
+    blanks: [{ label: '<span class="num">' + n + '</span> ' + place[0] + ' =', answer: Math.floor(n / 10), unit: place[1] }, { label: 'ועוד', answer: n % 10, unit: place[0] }],
+    check: function (v) { return v[0] === Math.floor(n / 10) && v[1] === n % 10 ? { ok: true } : { ok: false, err: v[0] === 1 ? 'carry20' : 'place_value' }; },
+    answerText: Math.floor(n / 10) + ' ' + place[1] + ' ו-' + (n % 10) + ' ' + place[0], hint: 'כל 10 ' + place[0] + ' עוברות לטור ה' + place[1] + '. כמה פעמים 10 יש ב-' + n + '?',
+    explain: function () { return '<p>' + n + ' = ' + Math.floor(n / 10) + ' × 10 + ' + (n % 10) + '</p>'; } }, st);
+}
+function genN2(level, i, sg) {
+  var st = sg ? sg.stage : 2, j = sg ? sg.j : i % 4, a = n2Set(level, st), key = 'n2s' + st + '_' + j + '_' + a.join('_');
+  if (st === 0) return [function () { return n2ColumnItem(a, st, key); }, function () { return n2ColumnStepItem(a, st, key); }, function () { return n2RegroupItem(st, key); }, function () { return n2OmarItem(a, st, key); }][j]();
+  if (st === 1) return [function () { return n2ColumnStepItem(a, st, key); }, function () { return n2OmarItem(a, st, key); }, function () { return n2ColumnItem(a, st, key); }, function () { return staged(genN2Old(level, 2), st); }][j]();
+  if (st === 2) return [function () { return n1AloneItem(a, st, key); }, function () { var m = mcAdd(a, key); return staged(m, st); }, function () { return n1WordItem(a.slice(0, 3), st, key + 'w'); }, function () { return n1AloneItem(n2Set(Math.min(3, level + 1), 2), st, key + 'b'); }][j]();
+  return [function () { return n1AloneItem(a, st, key); }, function () { return n2ColumnItem(a, st, key); }, function () { return n1WordItem(a, st, key + 'w'); }, function () { return n1AloneItem(n2Set(3, 3), st, key + 'c'); }][j]();
+}
+
 (function () {
   var L = lessonById('N1'); if (L) { L.gen = genN1; L.staged = true; L.perStage = 4; }
+  var M = lessonById('N2'); if (M) { genN2Old = M.gen; M.gen = genN2; M.staged = true; M.perStage = 4; }
+  var G = lessonById('G2'); if (G) { genG2Old = G.gen; G.gen = genG2; G.staged = true; G.perStage = 4; }
 })();
 </script>
 
