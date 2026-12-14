@@ -284,6 +284,13 @@ function topbar(extra) {
 /* ================= Start & login ================= */
 function startApp() {
   if (BOOT.teacher || BOOT.set) { Teacher.start(); return; }
+  setApp('<div class="center-screen"><div class="spinner"></div></div>');
+  api('api_status').then(function (r) { if (r && r.open === false) closedScreen(); else startStudent(); }).catch(function () { startStudent(); });
+}
+function closedScreen() {
+  setApp('<div class="center-screen"><div style="font-size:64px">📚</div><h2>האפליקציה סגורה כרגע</h2><p>ממשיכים לתרגל בכיתה ובחוברת.</p></div>');
+}
+function startStudent() {
   S.lessonId = BOOT.lesson || null;
   S.subject = BOOT.subject || null;
   var token = load('math5_token');
@@ -2754,9 +2761,11 @@ var Teacher = (function () {
 
   /* ---------- Settings ---------- */
   function settings(el) {
-    el.innerHTML = '<div class="card"><h3>קישור לאפליקציה</h3><p class="num small" style="word-break:break-all">' + esc(T.appUrl) + '</p>' + qrImg(T.appUrl, 4) + '</div>' +
+    el.innerHTML = '<div class="card"><h3>האפליקציה לתלמידים</h3><p id="opst" class="muted">בודק…</p><button class="btn small" id="optg" disabled>…</button></div>' + '<div class="card"><h3>קישור לאפליקציה</h3><p class="num small" style="word-break:break-all">' + esc(T.appUrl) + '</p>' + qrImg(T.appUrl, 4) + '</div>' +
       '<div class="card"><h3>גיליון התיעוד</h3><p>כל הנתונים נשמרים בגוגל שיטס בדרייב שלך.</p><a class="btn small ghost" target="_blank" href="' + esc(T.data.sheetUrl) + '">פתיחת הגיליון</a></div>' +
       '<div class="card"><h3>החלפת סיסמת מורה</h3><input id="np" type="password" class="answer-input" style="max-width:260px;font-size:1.1rem" placeholder="סיסמה חדשה"> <button class="btn small" id="cp">שמירה</button></div>';
+    var paintOpen = function (o) { $('#opst').textContent = o ? 'פתוחה – ילדים יכולים להיכנס ולתרגל.' : 'סגורה – מי שסורק רואה "האפליקציה סגורה כרגע".'; $('#optg').textContent = o ? 'סגירה לתלמידים' : 'פתיחה לתלמידים'; $('#optg').disabled = false; $('#optg').onclick = function () { $('#optg').disabled = true; api('api_setOpen', T.token, !o).then(function (r) { paintOpen(r.open); toast(r.open ? 'האפליקציה פתוחה לתלמידים' : 'האפליקציה סגורה לתלמידים'); }).catch(function (e) { $('#optg').disabled = false; toast(errMsg(e)); }); }; };
+    api('api_status').then(function (r) { paintOpen(r.open); }).catch(function () { $('#opst').textContent = 'לא ידוע (צריך לעדכן את השרת).'; });
     $('#cp').onclick = function () { api('api_changeTeacherPassword', T.token, $('#np').value).then(function () { toast('הסיסמה עודכנה'); $('#np').value = ''; }).catch(function (e) { toast(errMsg(e)); }); };
   }
 
