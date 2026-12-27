@@ -29,8 +29,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 <style>
 .top{background:var(--red);color:var(--onred);padding:18px 16px 20px}.top .in{max-width:608px;margin:0 auto}.top h1{font-size:34px}.top p{margin:4px 0 0}
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
-.pin{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center;direction:ltr}.pin button{height:64px;font-size:26px}.dots{display:flex;gap:14px;justify-content:center;margin:18px 0;direction:ltr}.dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--red)}.dots i.f{background:var(--red)}
+.vers{display:grid;gap:14px;margin:18px 0}.vers button{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:20px 20px 22px;text-align:start;display:grid;gap:6px}.vers b{font-size:31px;color:var(--red)}.vers span{font-size:18px}
 .topic{border-bottom:1px solid var(--line);padding:16px 0}.topic h2{font-size:25px}.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .lv button{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:84px;padding:8px 2px;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.2}.lv .dn{border-color:var(--ok)}.lv small{color:var(--mut);font-size:13px;font-weight:500}.lv .dn small{color:var(--ok)}.pp{color:var(--red);display:flex}
 .warm{display:block;width:100%;text-align:start;margin-top:10px;border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:50px;padding:6px 14px;font-weight:600}.warm small{font-size:14px;font-weight:400;color:var(--mut);margin-inline-start:6px}.warm.dn{border-color:var(--ok)}
@@ -243,8 +242,8 @@ return{T,set,fair,other,pick,R}})();
 
 </script>
 <script>
-/* Server address. Empty = demo mode: sample names, nothing leaves the device. */
-const API_URL='https://script.google.com/macros/s/AKfycby-HEYkTD2jvP_GDaS68V-k9d9N8DD-TRUYh8Moz659NazjgqgXSy0XhtqZeNSa0RQ5/exec';
+/* Server address. Empty = demo mode: sample numbers, nothing leaves the device. */
+const API_URL='pending';
 </script>
 <script>
 {
@@ -254,40 +253,30 @@ const mem={get(k){try{return JSON.parse(localStorage.getItem('pilpel_'+k))}catch
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const PEP='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M8 7c-4 1-6 6-5 11 1 4 4 5 7 3 5-3 10-8 10-12 0-2-2-3-4-2-2 1-5 0-8 0z" fill="currentColor"/><path d="M14 6c0-2 1-4 4-4" stroke="currentColor" fill="none" stroke-width="2.2"/></svg>';
-const LV={0:'חימום',1:'מתון',2:'חריף',3:'חריף מאוד',4:'אתגר'},ST=['מסמנים','אומרים','מחפשים','תרגיל','פותרים'],LONG=['סימון הנתונים','מה כל נתון אומר','מה מחפשים','בניית התרגיל','פתרון ותשובה'];
+const VER={easy:'צעד צעד',hard:'מאתגר'},LV={0:'חימום',1:'מתון',2:'חריף',3:'חריף מאוד',4:'אתגר'},ST=['מסמנים','אומרים','מחפשים','תרגיל','פותרים'],LONG=['סימון הנתונים','מה כל נתון אומר','מה מחפשים','בניית התרגיל','פתרון ותשובה'];
 const ERR={extra:'סימון נתון מיותר',missed:'דילוג על נתון',meaning:'הבנת הנתון',find:'מה מחפשים',keyword:'הולכים לפי מילה אחת',onestep:'עוצרים אחרי שלב אחד',whole:'שלם או חלק',perarea:'היקף או שטח',relation:'למי משווים',op:'בחירת התרגיל',calc:'טעות חישוב',plan:'מה מוצאים קודם'};
 
 /* ===== server, or a stand-in on this device ===== */
 const demo=!API_URL;
-const DEMO={kids:['נועה','יואב','מאיה','עידו','הילה','עומר','שירה','גיל'].map((n,i)=>({id:'d'+i,name:n,easy:i===3||i===5,hasPin:false})),rows:[],open:true};
-if(demo){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const lvl=[.93,.86,.8,.42,.7,.52,.88,0];DEMO.kids.forEach((k,i)=>{if(!lvl[i])return;for(let j=0;j<5+Math.floor(r()*7);j++){const tp='NFPR'[Math.floor(r()*4)],st=[0,0,.05,-.18,-.08].map(x=>r()<lvl[i]+x?1:0),er=[];if(!st[0])er.push('extra');if(!st[3])er.push(tp==='P'?'whole':tp==='R'?'perarea':'keyword');if(!st[4])er.push('calc');DEMO.rows.push({t:Date.now()-Math.floor(r()*9)*864e5,id:k.id,topic:tp,level:1+Math.floor(r()*3),steps:st,hints:st.filter(x=>!x).length,sec:90+Math.floor(r()*160),err:er,wrote:''})}})}
-const local={status:()=>({open:DEMO.open}),roster:()=>DEMO.kids,login:(id)=>{const k=DEMO.kids.find(x=>x.id===id);k.hasPin=true;return{token:id,name:k.name,easy:k.easy,done:local.done(id)}},done:id=>DEMO.rows.filter(r=>r.id===id).reduce((o,r)=>(o[r.topic+r.level]=(o[r.topic+r.level]||0)+1,o),{}),resume:t=>local.login(t),save:(t,r)=>{DEMO.rows.push({...r,t:Date.now(),id:t});return true},teacher:()=>JSON.parse(JSON.stringify(DEMO)),setOpen:(k,on)=>DEMO.open=on,setEasy:(k,id,on)=>{DEMO.kids.find(x=>x.id===id).easy=on;return true},resetPin:(k,id)=>{DEMO.kids.find(x=>x.id===id).hasPin=false;return true}};
-async function api(fn,...args){if(demo)return local[fn](...args);const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});const o=await r.json();if(!o.ok)throw new Error(o.error||'שגיאה');return o.result}
-/* results wait here when there is no internet */
-async function send(rec){const q=mem.get('wait')||[];q.push({k:me.token,rec});mem.set('wait',q);flush()}
-let busy=false;async function flush(){if(busy)return;busy=true;try{let q=mem.get('wait')||[];while(q.length&&me){const it=q[0];if(it.k===me.token){try{await api('save',it.k,it.rec)}catch(e){if(e instanceof TypeError)break}}q=(mem.get('wait')||[]).slice(1);mem.set('wait',q)}}finally{busy=false}}
+const DEMO={rows:[]};
+if(demo){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let j=0;j<74;j++){const easy=r()<.4,lv=(easy?0:1)+Math.floor(r()*4),tp='NFPR'[Math.floor(r()*4)],st=[.9,.86,.88,.66,.74].map(x=>r()<x-lv*.03?1:0),er=[];if(!st[0])er.push('extra');if(!st[1])er.push('meaning');if(!st[3])er.push(tp==='P'?'whole':tp==='R'?'perarea':lv>2?'plan':'keyword');if(!st[4])er.push('calc');DEMO.rows.push({t:Date.now()-Math.floor(r()*12)*864e5,easy,topic:tp,level:lv,steps:st,err:er})}}
+const local={save:r=>{DEMO.rows.push({...r,t:Date.now()});return true},teacher:()=>JSON.parse(JSON.stringify(DEMO))};
+async function api(fn,...args){if(demo)return local[fn](...args);const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'});const o=await r.json();if(!o.ok)throw Object.assign(new Error(o.error||'שגיאה'),{srv:1});return o.result}
+/* results wait here when there is no internet. They carry no name and nothing that identifies the phone */
+async function send(rec){const q=(mem.get('wait')||[]).slice(-40);q.push(rec);mem.set('wait',q);flush()}
+let busy=false;async function flush(){if(busy)return;busy=true;try{let q=mem.get('wait')||[];while(q.length){try{await api('save',q[0])}catch(e){if(!e.srv||e.message==='עומס')break}q=(mem.get('wait')||[]).slice(1);mem.set('wait',q)}}finally{busy=false}}
 
 /* ===== entering ===== */
-let me=null;
+const me={easy:true,done:{}};
 const head=(t,p,btn)=>`<div class="top"><div class="in row sp"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${btn||''}</div></div>`;
 const show=h=>{app.innerHTML=h;scrollTo(0,0)};
-async function start(){document.body.className='';show(head('פלפל וסיפור','רק רגע…'));
-  try{const s=await api('status');if(!s.open){show(head('פלפל וסיפור')+'<div class="wrap"><h2 style="font-size:28px">האפליקציה סגורה כרגע</h2><p>המורה יודיע מתי אפשר להתחיל לתרגל.</p></div>');return}
-    const t=mem.get('token');if(t&&!demo){try{me=await api('resume',t);flush();return home()}catch(e){if(!(e instanceof TypeError))mem.set('token',null)}}
-    names(await api('roster'))}catch(e){show(head('פלפל וסיפור')+`<div class="wrap"><p>לא הצלחנו להתחבר. בדקו את האינטרנט.</p><button class="btn pri" id="again">לנסות שוב</button></div>`);$('#again').onclick=start}}
-function names(list){show(head('פלפל וסיפור','בעיות מילוליות, צעד אחר צעד')+`<div class="wrap"><h2 style="font-size:28px">מי מתרגל היום?</h2><div class="names">${list.map(k=>`<button class="btn" data-id="${esc(k.id)}">${esc(k.name)}</button>`).join('')}</div></div>`);
-  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pin(list.find(k=>k.id===b.dataset.id),list))}
-function pin(k,list,first){let p='';const title=k.hasPin?`שלום ${esc(k.name)}`:first?'עוד פעם, לבדיקה':'בוחרים קוד סודי';
-  show(head(title,k.hasPin?'מקלידים את הקוד הסודי':first?'מקלידים שוב את אותו קוד':'שלוש ספרות שתזכרו')+`<div class="wrap"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="pin">${[1,2,3,4,5,6,7,8,9,'⌫',0].map(d=>`<button class="btn" data-d="${d}"${d==='⌫'?' aria-label="מחיקה"':''}>${d}</button>`).join('')}</div><p style="text-align:center"><button class="lnk" id="bk">חזרה לשמות</button></p></div>`);
-  $('#bk').onclick=()=>names(list);
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const d=b.dataset.d;p=d==='⌫'?p.slice(0,-1):(p+d).slice(0,3);app.querySelectorAll('.dots i').forEach((x,i)=>x.classList.toggle('f',i<p.length));if(p.length<3)return;
-    if(!k.hasPin&&!first)return pin(k,list,p);if(first&&first!==p){toast('הקודים לא זהים. בוחרים שוב.');return pin(k,list)}
-    try{me=await api('login',k.id,p);mem.set('token',me.token);flush();home()}catch(e){toast(e instanceof TypeError?'אין חיבור לאינטרנט':e.message);pin(k,list)}})}
+function start(){document.body.className='';show(head('פלפל וסיפור','בעיות מילוליות, צעד אחר צעד')+`<div class="wrap"><h2 style="font-size:28px">איך מתרגלים היום?</h2><div class="vers"><button data-v="1"><b class="big">${VER.easy}</b><span>מספרים קטנים, ציור בכל בעיה ועזרה בדרך</span></button><button data-v=""><b class="big">${VER.hard}</b><span>מספרים גדולים יותר, ובונים את התרגיל לבד</span></button></div><p class="mut">אפשר להחליף מתי שרוצים.</p><p class="mut sm">בלי שם ובלי הרשמה. המורה רואה רק סיכום של כל הכיתה, ולא יודע מי תרגל.</p></div>`);
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{me.easy=!!b.dataset.v;home()})}
 
 /* ===== home: topic and level ===== */
-const many=()=>me.easy?2:3;
-function home(){const done=me.done||{};show(head(`שלום ${esc(me.name)}`,`בוחרים נושא ורמה. בכל תרגול ${many()} בעיות.`,'<button class="btn" id="out" style="background:none;color:inherit;border-color:currentColor">יציאה</button>')+`<div class="wrap">${Object.entries(BANK.T).map(([k,t])=>`<section class="topic"><h2>${t.name}</h2><span class="mut">${t.sub}</span><button class="warm${(done[k+0]||0)>=many()?' dn':''}" data-k="${k}" data-l="0">חימום <small>דוגמה פתורה ובעיות קצרות${done[k+0]?` · ${done[k+0]===1?'בעיה אחת':done[k+0]+' בעיות'}`:''}</small></button><div class="lv">${[1,2,3,4].map(l=>{const n=done[k+l]||0;return`<button data-k="${k}" data-l="${l}" class="${n>=many()?'dn':''}"><span class="pp">${l<4?PEP.repeat(l):'<b style="font-size:19px;line-height:1">?</b>'}</span>${LV[l]}<small>${n===1?'בעיה אחת':n?`${n} בעיות`:'חדש'}</small></button>`}).join('')}</div></section>`).join('')}</div>`);
-  $('#out').onclick=()=>{mem.set('token',null);me=null;start()};
+const many=()=>me.easy?2:3,ver=()=>me.easy?VER.easy:VER.hard,other=()=>me.easy?VER.hard:VER.easy,dk=(k,l)=>(me.easy?'e':'h')+k+l;
+function home(){const done=me.done,ct=n=>n===1?'בעיה אחת':`${n} בעיות`;show(head(ver(),`בוחרים נושא ורמה. בכל תרגול ${many()} בעיות.`,`<button class="btn" id="sw" style="background:none;color:inherit;border-color:currentColor">מעבר ל"${other()}"</button>`)+`<div class="wrap">${Object.entries(BANK.T).map(([k,t])=>{const w=done[dk(k,0)]||0;return`<section class="topic"><h2>${t.name}</h2><span class="mut">${t.sub}</span>${me.easy?`<button class="warm${w>=many()?' dn':''}" data-k="${k}" data-l="0">חימום <small>דוגמה פתורה ובעיות קצרות${w?` · ${ct(w)}`:''}</small></button>`:''}<div class="lv">${[1,2,3,4].map(l=>{const n=done[dk(k,l)]||0;return`<button data-k="${k}" data-l="${l}" class="${n>=many()?'dn':''}"><span class="pp">${l<4?PEP.repeat(l):'<b style="font-size:19px;line-height:1">?</b>'}</span>${LV[l]}${n?`<small>${ct(n)}</small>`:''}</button>`}).join('')}</div></section>`}).join('')}</div>`);
+  $('#sw').onclick=()=>{me.easy=!me.easy;home()};
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>practice(b.dataset.k,+b.dataset.l))}
 
 /* ===== one practice: 3 problems, 5 steps each ===== */
@@ -295,7 +284,7 @@ let P=null;
 function practice(topic,level){const n=many();P={topic,level,list:BANK.set(topic,level,me.easy,n+(level?0:1)),i:0,res:[]};if(level)return problem();example(P.list.pop())}
 /* warm-up starts with a solved example */
 function example(p){const g=WP.givens(p.t);show(`<div class="wrap" style="padding-top:10px"><div class="row sp"><span class="sm mut">${BANK.T[P.topic].name} · ${LV[0]} · דוגמה פתורה</span><button class="lnk sm" id="quit">יציאה</button></div><div class="tale ez" style="margin-top:8px">${WP.story(p.t,true)} <span class="ask u">${p.q}</span></div><ol class="exm"><li><b>מסמנים ואומרים:</b><ul class="dat">${g.map(x=>`<li><mark>${WP.num(x.v)}</mark> ${x.mean}</li>`).join('')}</ul></li><li><b>מחפשים:</b> ${p.find[0]}</li><li><b>תרגיל:</b> ${p.why}${WP.draw(p.d)}<div class="line" style="border-style:solid">${WP.expr(p.sol+' = '+p.ans)}</div></li><li><b>תשובה:</b> ${p.sent.replace('___',WP.num(String(p.ans)))}</li></ol><button class="btn pri wide" id="me">עכשיו תורי</button></div>`);$('#quit').onclick=home;$('#me').onclick=problem}
-function problem(){const p=P.list[P.i];p.r={steps:[1,1,1,1,1],hints:0,err:[],wrote:'',t0:Date.now()};p.k=0;p.g=WP.givens(p.t);step()}
+function problem(){const p=P.list[P.i];p.r={steps:[1,1,1,1,1],hints:0,err:[],t0:Date.now()};p.k=0;p.g=WP.givens(p.t);step()}
 const miss=(p,tag)=>{p.r.steps[p.k]=0;p.r.hints++;if(tag&&!p.r.err.includes(tag))p.r.err.push(tag)};
 function frame(p,body,mark){const ez=me.easy?' ez':'';const tale=p.k===0?WP.parse(p.t).map((x,i)=>x.v?`<button class="tk" data-i="${i}" aria-pressed="false">${WP.num(x.v)}</button>`:x.t).join(''):WP.story(p.t,true);
   show(`<div class="wrap" style="padding-top:10px"><div class="row sp"><span class="sm mut">${BANK.T[P.topic].name} · ${LV[P.level]} · בעיה ${P.i+1} מתוך ${P.list.length}</span><button class="lnk sm" id="quit">יציאה</button></div>
@@ -353,7 +342,7 @@ const STEPS=[
  /* 3. what are we looking for: choose, or write in the hot levels */
  p=>{if(P.level<3||me.easy){frame(p,`${known(p)}<p class="do">מה צריך למצוא?</p><div class="opts" id="op"></div>`);choose(p,shuf(p.find).map(m=>({v:m,h:m})),p.find[0],()=>{miss(p,'find');say('קראו שוב רק את השאלה. מה כתוב בה?')},()=>{say('נכון! זה מה שמחפשים.',1);nextBtn(p)});return}
   frame(p,`${known(p)}<label class="do" for="wr" style="display:block">מה צריך למצוא? כותבים במילים שלכם.</label><textarea id="wr" maxlength="150" placeholder="צריך למצוא…"></textarea><button class="btn pri wide" id="ck" style="margin-top:10px">כתבתי</button>`);
-  $('#ck').onclick=()=>{const v=$('#wr').value.trim();if(v.split(/\s+/).length<2)return say('כתבו משפט קצר, לפחות שתי מילים.');p.r.wrote=v;$('#ck').remove();$('#wr').readOnly=true;say(`אפשר לכתוב גם כך: <b>${p.find[0]}</b>.<br>כתבתם אותו רעיון?`,1);
+  $('#ck').onclick=()=>{const v=$('#wr').value.trim();if(v.split(/\s+/).length<2)return say('כתבו משפט קצר, לפחות שתי מילים.');$('#ck').remove();$('#wr').readOnly=true;say(`אפשר לכתוב גם כך: <b>${p.find[0]}</b>.<br>כתבתם אותו רעיון?`,1);
    const d=document.createElement('div');d.className='row';d.innerHTML='<button class="btn pri" id="y">כן, אותו רעיון</button><button class="btn" id="n">לא, עכשיו הבנתי</button>';$('#st').append(d);$('#y').onclick=()=>{p.k++;step()};$('#n').onclick=()=>{miss(p,'find');p.k++;step()};d.scrollIntoView({block:'nearest'})}},
  /* 4 + 5. build and solve. One stage: the story's exercise. Two or three stages: first decide what to find, then build and solve, and the result joins the givens */
  p=>{if(p.stages){p.found=p.found||[];return p.found.length<p.stages.length?plan(p):endProblem()}
@@ -361,36 +350,31 @@ const STEPS=[
  p=>solve(p,{...p,last:true},()=>endProblem())
 ];
 const step=()=>{const p=P.list[P.i];STEPS[p.k](p)};
-function endProblem(){const p=P.list[P.i],r=p.r;const rec={topic:P.topic,level:P.level,id:p.id,steps:r.steps,hints:r.hints,sec:Math.min(9999,Math.round((Date.now()-r.t0)/1000)),err:r.err,wrote:r.wrote};P.res.push(rec);me.done=me.done||{};me.done[P.topic+P.level]=(me.done[P.topic+P.level]||0)+1;send(rec);if(++P.i<P.list.length)problem();else summary()}
-function summary(){const n=P.res.length,by=ST.map((s,i)=>P.res.reduce((a,r)=>a+r.steps[i],0)),all=by.reduce((a,b)=>a+b,0)/(n*5),w=by.indexOf(Math.min(...by));const up=all>=.8&&P.level<4,down=all<.5&&P.level>0;
+function endProblem(){const p=P.list[P.i],r=p.r;const rec={easy:me.easy,topic:P.topic,level:P.level,id:p.id,steps:r.steps,hints:r.hints,sec:Math.min(9999,Math.round((Date.now()-r.t0)/1000)),err:r.err};P.res.push(rec);const d=dk(P.topic,P.level);me.done[d]=(me.done[d]||0)+1;send(rec);if(++P.i<P.list.length)problem();else summary()}
+function summary(){const n=P.res.length,by=ST.map((s,i)=>P.res.reduce((a,r)=>a+r.steps[i],0)),all=by.reduce((a,b)=>a+b,0)/(n*5),w=by.indexOf(Math.min(...by));const good=all>=.8,weak=all<.5,L=P.level;const nx=good&&L<4?[`לרמה הבאה: ${LV[L+1]}`,L+1]:good&&me.easy?[`לנסות את "${VER.hard}"`,2,1]:weak&&L>(me.easy?0:1)?[`לחזק קודם: ${LV[L-1]}`,L-1]:weak&&!me.easy?[`לחזק ב"${VER.easy}"`,1,1]:['עוד תרגול ברמה הזאת',L];
   show(head(all>=.8?'איזה יופי!':all>=.5?'עבודה טובה!':'סיימתם, כל הכבוד על המאמץ!','הצלחתם בניסיון הראשון:')+`<div class="wrap"><div class="score">${by.map((b,i)=>`<div><span>${LONG[i]}</span><i><b style="width:${b/n*100}%"></b></i><span dir="ltr">${b}/${n}</span></div>`).join('')}</div>
-  <p>${by[w]===n?'הצלחתם בכל הצעדים.':`בפעם הבאה שימו לב לצעד <b>${LONG[w]}</b>.`}</p><div style="display:grid;gap:10px"><button class="btn pri" id="a">${up?`לרמה הבאה: ${LV[P.level+1]}`:down?`לחזק קודם: ${LV[P.level-1]}`:'עוד תרגול ברמה הזאת'}</button><button class="btn" id="b">לכל הנושאים</button></div></div>`);
-  $('#a').onclick=()=>practice(P.topic,P.level+(up?1:down?-1:0));$('#b').onclick=home}
+  <p>${by[w]===n?'הצלחתם בכל הצעדים.':`בפעם הבאה שימו לב לצעד <b>${LONG[w]}</b>.`}</p><div style="display:grid;gap:10px"><button class="btn pri" id="a">${nx[0]}</button><button class="btn" id="b">לכל הנושאים</button></div></div>`);
+  $('#a').onclick=()=>{if(nx[2])me.easy=!me.easy;practice(P.topic,nx[1])};$('#b').onclick=home}
 
 /* ===== teacher ===== */
-let D=null,key=null,days=14;
-function tLogin(msg){document.body.className='T';show(head('לוח המורה')+`<div class="wrap" style="max-width:480px"><label for="key" class="do" style="display:block">מפתח המורה (מהלשונית "הגדרות" בגיליון)</label><input class="key" id="key" autocomplete="off"><p>${msg?esc(msg):''}</p><button class="btn pri wide" id="go">כניסה</button></div>`);$('#go').onclick=()=>{key=$('#key').value.trim();mem.set('tk',key);tLoad()}}
-async function tLoad(){try{D=await api('teacher',key);tMain()}catch(e){mem.set('tk',null);tLogin(e instanceof TypeError?'אין חיבור לאינטרנט':e.message)}}
+let D=null,key=null,days=14,vf='all';
+function tLogin(msg){document.body.className='T';show(head('סיכום כיתתי')+`<div class="wrap" style="max-width:480px"><label for="key" class="do" style="display:block">מפתח המורה (מהלשונית "הגדרות" בגיליון)</label><input class="key" id="key" autocomplete="off"><p>${msg?esc(msg):''}</p><button class="btn pri wide" id="go">כניסה</button></div>`);$('#go').onclick=()=>{key=$('#key').value.trim();mem.set('tk',key);tLoad()}}
+async function tLoad(){try{D=await api('teacher',key);tMain()}catch(e){mem.set('tk',null);tLogin(e.srv?e.message:'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.')}}
 const cell=v=>v==null?'<span class="mut">–</span>':`<span class="c ${v>=80?'cg':v>=60?'cy':'cr'}">${v}%</span>`;
-function stat(id){const from=Date.now()-days*864e5,r=D.rows.filter(x=>x.id===id&&x.t>=from);const st=ST.map((s,i)=>r.length?Math.round(r.reduce((a,x)=>a+(+x.steps[i]||0),0)/r.length*100):null);const e={};r.forEach(x=>x.err.forEach(k=>e[k]=(e[k]||0)+1));return{r,st,avg:r.length?Math.round(st.reduce((a,b)=>a+b,0)/5):null,err:Object.entries(e).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),last:r.reduce((a,x)=>Math.max(a,x.t),0)}}
-const dt=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
-function tMain(){const L=D.kids.map(k=>({k,s:stat(k.id)})).sort((a,b)=>(a.s.avg??101)-(b.s.avg??101));const groups=LONG.map((n,i)=>({n,k:L.filter(x=>x.s.r.length>=2&&x.s.st[i]<60).map(x=>x.k.name)})).filter(g=>g.k.length);const none=L.filter(x=>!x.s.r.length).map(x=>x.k.name);
-  show(head('לוח המורה',`${L.length-none.length} מתוך ${L.length} תרגלו ב-${days} הימים האחרונים`)+`<div class="wrap"><div class="row"><button class="btn ${D.open?'':'pri'}" id="op">${D.open?'סגירה לתלמידים':'פתיחה לתלמידים'}</button><button class="btn" id="dy">${days===14?'להציג 60 יום':'להציג 14 יום'}</button><button class="btn" id="cp">העתקה לאקסל</button><button class="lnk" id="lo">יציאה</button></div><p class="sm">האפליקציה ${D.open?'<b>פתוחה</b> לתלמידים.':'<b>סגורה</b> לתלמידים.'}</p>
-  <h2 style="font-size:26px;margin-top:14px">קבוצות לחיזוק</h2><div class="grp">${groups.map(g=>`<div><b>${g.n}</b><br>${g.k.map(esc).join(', ')}</div>`).join('')||'<div>עוד אין מספיק נתונים.</div>'}${none.length?`<div><b>עוד לא תרגלו</b><br>${none.map(esc).join(', ')}</div>`:''}</div>
-  <h2 style="font-size:26px">הצלחה בניסיון הראשון, לפי צעד</h2><div class="scroll"><table class="tb"><thead><tr><th>שם</th><th>בעיות</th>${ST.map(s=>`<th>${s}</th>`).join('')}<th class="hm">קושי עיקרי</th><th class="hm">תרגול אחרון</th></tr></thead><tbody>${L.map(({k,s})=>`<tr><td><button data-s="${esc(k.id)}">${esc(k.name)}</button></td><td>${s.r.length}</td>${s.st.map(v=>`<td>${cell(v)}</td>`).join('')}<td class="hm">${ERR[s.err[0]]||''}</td><td class="hm">${s.last?dt(s.last):''}</td></tr>`).join('')}</tbody></table></div></div>`);
-  $('#op').onclick=async()=>{try{D.open=await api('setOpen',key,!D.open);tMain()}catch(e){toast('לא נשמר. נסו שוב.')}};$('#dy').onclick=()=>{days=days===14?60:14;tMain()};$('#lo').onclick=()=>{mem.set('tk',null);tLogin()};
-  $('#cp').onclick=()=>navigator.clipboard.writeText(['שם\tבעיות\t'+LONG.join('\t')+'\tקושי עיקרי'].concat(L.map(({k,s})=>[k.name,s.r.length,...s.st.map(v=>v??''),ERR[s.err[0]]||''].join('\t'))).join('\n')).then(()=>toast('הועתק. מדביקים בגיליון.'),()=>toast('ההעתקה לא הצליחה'));
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>tKid(b.dataset.s))}
-function tKid(id){const k=D.kids.find(x=>x.id===id),s=stat(id),wr=s.r.filter(x=>x.wrote).slice(-6).reverse();
-  show(head(esc(k.name),`${s.r.length} בעיות ב-${days} הימים האחרונים`)+`<div class="wrap"><button class="lnk" id="bk">חזרה לכיתה</button><div class="score">${LONG.map((n,i)=>`<div><span>${n}</span><i><b style="width:${s.st[i]||0}%"></b></i><span>${s.st[i]??'–'}${s.st[i]==null?'':'%'}</span></div>`).join('')}</div>
-  <h2 style="font-size:23px">לפי נושא</h2><p>${Object.entries(BANK.T).map(([t,v])=>{const r=s.r.filter(x=>x.topic===t);return`${v.name}: ${r.length?`${r.length} בעיות, עד רמת ${LV[Math.max(...r.map(x=>+x.level))]}, ${cell(Math.round(r.reduce((a,x)=>a+x.steps.reduce((q,w)=>q+(+w),0),0)/(r.length*5)*100))}`:'<span class="mut">עוד לא תרגל/ה</span>'}`}).join('<br>')}</p>
-  <h2 style="font-size:23px">איפה נתקעים</h2><p>${s.err.slice(0,4).map(e=>ERR[e]).filter(Boolean).join(' · ')||'אין קושי בולט.'}</p>${wr.length?`<h2 style="font-size:23px">מה כתב/ה בצעד "מה מחפשים"</h2><ul>${wr.map(x=>`<li>${esc(x.wrote)}</li>`).join('')}</ul>`:''}
-  <h2 style="font-size:23px">הגדרות</h2><label class="row" style="min-height:48px;flex-wrap:nowrap"><input type="checkbox" id="ez" style="width:24px;height:24px;flex:none"${k.easy?' checked':''}> גרסה פשוטה: מספרים קטנים, משפטים קצרים, ציור תמיד, בחירת תרגיל מתוך 2, ו-2 בעיות בתרגול</label><p class="sm mut">התלמיד לא רואה שום סימון שהגרסה שונה.</p><button class="btn" id="rp">איפוס הקוד הסודי</button></div>`);
-  $('#bk').onclick=tMain;$('#ez').onchange=async e=>{const v=e.target.checked;try{await api('setEasy',key,id,v);k.easy=v;toast('נשמר')}catch(x){e.target.checked=!v;toast('לא נשמר. נסו שוב.')}};$('#rp').onclick=async()=>{try{await api('resetPin',key,id);toast('הקוד אופס. בכניסה הבאה ייבחר קוד חדש.')}catch(x){toast('לא הצליח. נסו שוב.')}}}
+const pct=(r,i)=>r.length?Math.round(r.reduce((a,x)=>a+(+x.steps[i]||0),0)/r.length*100):null;
+function tMain(){const from=Date.now()-days*864e5,R=D.rows.filter(x=>x.t>=from&&(vf==='all'||x.easy===(vf==='easy')));const st=LONG.map((_,i)=>pct(R,i)),e={};R.forEach(x=>x.err.forEach(k=>{if(ERR[k])e[k]=(e[k]||0)+1}));const top=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5),w=R.length?st.indexOf(Math.min(...st)):-1;
+  const line=(n,r)=>`<tr><td><b>${n}</b></td><td>${r.length}</td>${ST.map((_,i)=>`<td>${cell(pct(r,i))}</td>`).join('')}</tr>`,tb=(h,rows)=>`<div class="scroll"><table class="tb"><thead><tr><th>${h}</th><th>בעיות</th>${ST.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  show(head('סיכום כיתתי',`${R.length===1?'בעיה אחת נפתרה':`${R.length} בעיות נפתרו`} ב-${days} הימים האחרונים`)+`<div class="wrap"><div class="row">${[['all','הכול'],['easy',VER.easy],['hard',VER.hard]].map(([k,n])=>`<button class="btn${vf===k?' pri':''}" data-f="${k}" aria-pressed="${vf===k}">${n}</button>`).join('')}<button class="lnk" id="dy">${days===14?'להציג 60 יום':'להציג 14 יום'}</button><button class="lnk" id="lo">יציאה</button></div>
+  ${R.length?`<p style="font-size:20px">${st[w]<100?`<b>הצעד הקשה ביותר: ${LONG[w]}</b> (${st[w]}% הצלחה בניסיון הראשון)`:'<b>הצלחה בניסיון הראשון בכל הצעדים.</b>'}</p><div class="score">${LONG.map((n,i)=>`<div><span>${n}</span><i><b style="width:${st[i]}%"></b></i><span>${st[i]}%</span></div>`).join('')}</div>
+  <h2 style="font-size:24px;margin-top:22px">איפה נתקעים</h2>${top.length?`<ul>${top.map(([k,n])=>`<li>${ERR[k]}: ${n===1?'בעיה אחת':`${n} בעיות`}</li>`).join('')}</ul>`:'<p>אין קושי בולט.</p>'}
+  <h2 style="font-size:24px;margin-top:22px">לפי נושא</h2>${tb('נושא',Object.entries(BANK.T).map(([t,v])=>line(v.name,R.filter(x=>x.topic===t))).join(''))}
+  <h2 style="font-size:24px;margin-top:22px">לפי רמה</h2>${tb('רמה',[0,1,2,3,4].filter(l=>l||vf!=='hard').map(l=>line(LV[l],R.filter(x=>+x.level===l))).join(''))}`:'<p>עוד אין תרגולים בתקופה הזאת.</p>'}
+  <p class="mut sm">הסיכום בלי שמות. ילד אחד שתרגל הרבה משפיע יותר על האחוזים.</p></div>`);
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{vf=b.dataset.f;tMain()});$('#dy').onclick=()=>{days=days===14?60:14;tMain()};$('#lo').onclick=()=>{mem.set('tk',null);location.hash='';start()}}
 
 function route(){if(location.hash==='#teacher'){key=mem.get('tk');demo||key?tLoad():tLogin()}else start()}
-if(demo)$('#demo').innerHTML='<div class="demo">הדגמה, שמות לדוגמה. <a href="#teacher" style="color:inherit">לוח המורה</a> · <a href="#pupil" style="color:inherit">מסך התלמיד</a></div>';
-addEventListener('hashchange',route);addEventListener('online',flush);route();
+if(demo)$('#demo').innerHTML='<div class="demo">הדגמה, הנתונים לדוגמה. <a href="#teacher" style="color:inherit">סיכום כיתתי</a> · <a href="#pupil" style="color:inherit">מסך התלמיד</a></div>';
+addEventListener('hashchange',route);addEventListener('online',flush);flush();route();
 window.__app={get me(){return me},get P(){return P}};
 }
 </script>
