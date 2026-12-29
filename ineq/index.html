@@ -21,7 +21,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .lnk{border:0;background:none;text-decoration:underline;min-height:44px;padding:4px 8px;color:var(--mut)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.mut{color:var(--mut)}.sm{font-size:15px}
 .ex{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;gap:.3em;flex-wrap:wrap;justify-content:center;font-weight:600}
-.ex .q{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.5em;border:2px solid var(--red);border-radius:8px;color:var(--red);padding:0 .25em}
+.nt{direction:ltr;unicode-bidi:isolate;display:inline-grid;grid-template-columns:repeat(var(--c),auto);column-gap:.38em;align-items:center;justify-items:center;font-weight:600;max-width:100%}.nt .nu,.nt .nd{font-size:.7em;min-height:1.45em;white-space:nowrap;line-height:1.45}.nt .nu{color:var(--acc)}.nt .nm{white-space:nowrap}.nt .hl{background:var(--mark);border-radius:6px;padding:0 .15em}.mn{color:var(--red)}.pl{color:var(--ok)}.q.ok{border-color:var(--ok)!important;color:var(--ok)!important}
+.ex .q,.nt .q{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.5em;border:2px solid var(--red);border-radius:8px;color:var(--red);padding:0 .25em}
 .n{unicode-bidi:isolate;direction:ltr;font-weight:600;white-space:nowrap}
 .toast{position:fixed;bottom:18px;inset-inline:16px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
 .top{background:var(--acc);color:var(--onacc);padding:18px 16px 20px}.top .in{max-width:608px;margin:0 auto}.top h1{font-size:34px}.top p{margin:4px 0 0}
@@ -32,6 +33,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .warm{display:block;width:100%;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:50px;padding:6px 14px;font-weight:600}.warm small{font-size:14px;font-weight:400;color:var(--mut);margin-inline-start:6px}.warm.dn{border-color:var(--ok)}
 .prob{background:var(--card);border-radius:16px;padding:14px 12px;margin:10px 0;text-align:center;font-size:25px}.prob.ez{font-size:28px}
 .vis svg{display:block;width:100%;max-width:560px;height:auto;margin:4px auto}
+.bal .bm{transform-box:view-box;transform-origin:500px 60px}.bal .bm,.bal .pn{transition:transform 1.1s cubic-bezier(.34,1.56,.64,1)}
+.jp{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.stp{background:var(--card);border-radius:14px;padding:6px 14px;margin:8px 0;font-size:16px}.stp summary{font-weight:600;min-height:40px;display:flex;align-items:center;cursor:pointer}.stp ol{margin:4px 0 8px;padding-inline-start:1.3em}.stp li{margin:3px 0;border-radius:8px;padding:1px 6px}.stp li.on{background:var(--mark);font-weight:600}.stp li.ok{color:var(--mut)}
+.pepc{display:inline-flex;align-items:center;gap:4px;background:var(--bg);color:var(--red);border-radius:999px;padding:2px 12px;font-weight:700;margin-top:6px}.pepc b{color:var(--ink)}
+.mix{background:var(--card);border-radius:18px;padding:14px 14px 16px;margin-top:14px;border:2px solid var(--acc)}.lv3{grid-template-columns:repeat(3,1fr)!important}
+.prob .sol{font-size:17px;color:var(--mut);margin-bottom:4px}
+.tryb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:ltr}.tryb button{min-width:80px}
 .do{font-size:20px;font-weight:600;margin:6px 0 10px}
 .opts{display:grid;gap:9px}.opts button{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:52px;padding:9px 16px;text-align:start;font-size:19px}.opts .no{opacity:.45;text-decoration:line-through}.opts .yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
 .opts.sg{grid-template-columns:repeat(3,1fr)}.opts.sg button{text-align:center;font-size:30px;font-weight:700;direction:ltr}
@@ -70,21 +78,39 @@ const SG={'<':'&lt;','>':'&gt;','=':'='},sgW={'<':'קטן מ','>':'גדול מ',
 /* an exercise, left to right: tokens split by spaces, ? = the missing number */
 const EX=s=>`<span class="ex">${String(s).split(' ').map(t=>t==='?'?'<span class="q">?</span>':t==='<'||t==='>'?SG[t]:/^\d+$/.test(t)?fmt(t):esc(t)).join(' ')}</span>`;
 const PEP='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M8 7c-4 1-6 6-5 11 1 4 4 5 7 3 5-3 10-8 10-12 0-2-2-3-4-2-2 1-5 0-8 0z" fill="currentColor"/><path d="M14 6c0-2 1-4 4-4" stroke="currentColor" fill="none" stroke-width="2.2"/></svg>';
-const VER={easy:'צעד צעד',hard:'מאתגר'},LV={0:'חימום',1:'מתון',2:'חריף',3:'חריף מאוד',4:'אתגר'};
-const ERR={dir:'כיוון השינוי (חיבור / חיסור)',side:'לאיזה צד של הגבול',edge:'הגבול עצמו לא מתאים',subr:'בחיסור: מורידים יותר ← נשאר פחות',eq:'לא זיהו שוויון',sign:'בחירת הסימן',calc:'טעות חישוב',gap:'מציאת הגבול'};
+const PEPV=[1,1,2,3,4],VER={easy:'צעד צעד',hard:'מאתגר'},LV={0:'חימום',1:'מתון',2:'חריף',3:'חריף מאוד',4:'אתגר'};
+const ERR={dir:'כיוון השינוי (חיבור / חיסור)',side:'לאיזה צד של הגבול',edge:'הגבול עצמו לא מתאים',subr:'בחיסור: מורידים יותר ← נשאר פחות',eq:'לא זיהו שוויון',sign:'בחירת הסימן',calc:'טעות חישוב',gap:'מציאת הגבול',copy:'מה מעתיקים מעל הריבוע',cmp:'בכמה השתנה המספר'};
 
 /* ===== pictures ===== */
 const svgT=(s,x,y,size,fill)=>`<text x="${x}" y="${y}" text-anchor="middle" direction="ltr" unicode-bidi="embed" font-size="${size}" font-weight="700" fill="${fill||'currentColor'}" font-family="Rubik,Arial">${String(s).split(' ').map(t=>t==='?'?'<tspan fill="var(--red)">?</tspan>':t==='<'?'&lt;':t==='>'?'&gt;':/^\d+$/.test(t)?fmt(t):esc(t)).join(' ')}</text>`;
 /* a balance: tilt -1 = left side heavier (down), 1 = right side heavier */
-function balance(L,R,tilt,mid){const yL=60-28*tilt,yR=60+28*tilt;const pan=(x,y,s)=>`<path d="M${x} ${y} L${x-150} ${y+50} M${x} ${y} L${x+150} ${y+50}" stroke="var(--mut)" stroke-width="2.5"/><rect x="${x-235}" y="${y+50}" width="470" height="82" rx="16" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>${svgT(s,x,y+106,46)}`;
- return `<svg viewBox="0 0 1000 300" role="img" aria-label="מאזניים"><path d="M500 60 L470 286 L530 286Z" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><rect x="400" y="282" width="200" height="14" rx="6" fill="var(--ink)"/><line x1="250" y1="${yL}" x2="750" y2="${yR}" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>${pan(250,yL,L)}${pan(750,yR,R)}<circle cx="500" cy="60" r="40" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>${svgT(mid||'=',500,77,50,mid==='?'?'var(--red)':'var(--acc)')}</svg>`}
+const ANG=7,dyT=t=>250*Math.sin(t*ANG*Math.PI/180);
+function balance(L,R,tilt,mid,from){from=from??0;const pan=(x,s,side)=>`<g class="pn" data-side="${side}" style="transform:translateY(${side*dyT(from)}px)"><path d="M${x} 60 L${x-150} 110 M${x} 60 L${x+150} 110" stroke="var(--mut)" stroke-width="2.5"/><rect x="${x-235}" y="110" width="470" height="82" rx="16" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>${svgT(s,x,166,46)}</g>`;
+ return `<svg class="bal" data-to="${tilt}" viewBox="0 0 1000 300" role="img" aria-label="מאזניים"><path d="M500 60 L470 286 L530 286Z" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><rect x="400" y="282" width="200" height="14" rx="6" fill="var(--ink)"/><line class="bm" x1="250" y1="60" x2="750" y2="60" style="transform:rotate(${from*ANG}deg)" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>${pan(250,L,-1)}${pan(750,R,1)}<circle cx="500" cy="60" r="40" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>${svgT(mid||'=',500,77,50,mid==='?'?'var(--red)':'var(--acc)')}</svg>`}
+/* after a balance is drawn, it swings to where it belongs */
+function settle(root){(root||document).querySelectorAll('svg.bal[data-to]').forEach(sv=>{const t=+sv.dataset.to;sv.removeAttribute('data-to');requestAnimationFrame(()=>requestAnimationFrame(()=>{sv.querySelector('.bm').style.transform=`rotate(${t*ANG}deg)`;sv.querySelectorAll('.pn').forEach(p=>p.style.transform=`translateY(${(+p.dataset.side)*dyT(t)}px)`)}))})}
 /* a number line from lo to hi. o: {marks:[[v,label,color]], jump:[from,to,label], zone:[from,to], ticks} */
 function nline(lo,hi,o){o=o||{};const X=v=>90+(v-lo)/(hi-lo)*820,Y=150;let s=`<svg viewBox="0 0 1000 270" role="img" aria-label="ישר מספרים"><line x1="20" y1="${Y}" x2="980" y2="${Y}" stroke="currentColor" stroke-width="4"/>`;
  if(o.ticks){const st=o.ticks;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<line x1="${X(v)}" y1="${Y-12}" x2="${X(v)}" y2="${Y+12}" stroke="var(--mut)" stroke-width="3"/>`}
  if(o.zone){const [a,b]=o.zone;s+=`<rect x="${X(Math.max(lo,a))}" y="${Y-16}" width="${X(Math.min(hi,b))-X(Math.max(lo,a))}" height="32" fill="color-mix(in srgb,var(--ok) 38%,transparent)"/><text x="${(X(Math.max(lo,a))+X(Math.min(hi,b)))/2}" y="${Y+104}" text-anchor="middle" font-size="36" font-weight="700" fill="var(--ok)" font-family="Rubik,Arial">כאן התוצאה מתאימה</text>`}
- if(o.jump){const [a,b,t]=o.jump,cx=(X(a)+X(b))/2;s+=`<path d="M${X(a)} ${Y-18} Q${cx} ${Y-150} ${X(b)} ${Y-18}" fill="none" stroke="var(--red)" stroke-width="5"/>${svgT(t,cx,Y-92,42,'var(--red)')}`}
+ if(o.jump){const [a,b,t]=o.jump,cx=(X(a)+X(b))/2;s+=`<path class="jp" pathLength="1" d="M${X(a)} ${Y-18} Q${cx} ${Y-150} ${X(b)} ${Y-18}" fill="none" stroke="var(--red)" stroke-width="5"/>${svgT(t,cx,Y-92,42,'var(--red)')}`}
  (o.marks||[]).forEach(([v,t,c])=>{s+=`<circle cx="${X(v)}" cy="${Y}" r="13" fill="${c||'var(--acc)'}"/>${svgT(t??v,X(v),Y+56,40,c||'var(--acc)')}`});
  return s+'</svg>'}
+
+/* the exercise with notes above and below it – the class way: copy, compare, fix */
+const sgn=n=>n<0?`−${fmt(-n)}`:`+${fmt(n)}`,sgnS=n=>`<span class="n ${n<0?'mn':'pl'}">${sgn(n)}</span>`;
+const tok=(t,i,filled)=>t==='?'?'<span class="q">?</span>':i===filled?`<span class="q ok">${fmt(t)}</span>`:/^\d+$/.test(t)?fmt(t):t==='<'||t==='>'?SG[t]:esc(t);
+const nt=(tk,top,bot,filled,hl)=>{const ln=tk.map(t=>/^\d+$/.test(t)?fmt(t):t).join('  ').length;return `<div class="nt" style="--c:${tk.length};font-size:${ln>34?'.66em':ln>28?'.76em':ln>22?'.88em':'1em'}">${tk.map((_,i)=>`<span class="nu">${top[i]||''}</span>`).join('')}${tk.map((t,i)=>`<span class="nm${(hl||[]).includes(i)?' hl':''}">${tok(t,i,filled)}</span>`).join('')}${tk.map((_,i)=>`<span class="nd">${bot[i]||''}</span>`).join('')}</div>`};
+/* st: 0 bare, 1 copied above the box, 2 change written under, 3 the fix, 4 the answer */
+function noteFn(tk,box,copy,chg,fix,ans,from){return st=>{const top=[],bot=[],t=tk.slice();let hl=[];
+ if(st>=1)top[box]=fmt(copy);if(st===1&&from!=null)hl=[from,box];
+ if(st>=2)chg.forEach(([i,d])=>bot[i]=sgnS(d));if(st===2)hl=chg.map(x=>x[0]);
+ if(st>=3){const nf=fix.reduce((x,y)=>x+y,0);top[box]=fmt(copy)+(nf?` ${nf<0?'−':'+'} ${fmt(Math.abs(nf))}`:'')}
+ if(st>=4)t[box]=String(ans);
+ return nt(t,top,bot,st>=4?box:-1,hl)}}
+const PM=(d)=>[['p',`<span class="n pl">+${fmt(Math.abs(d))}</span>`],['m',`<span class="n mn">−${fmt(Math.abs(d))}</span>`]];
+const RULE_E='כדי ששני הצדדים יישארו שווים: <b>בחיבור – הפוך</b> (מספר אחד קטן ← השני גדל). <b>בחיסור – אותו כיוון</b> (שניהם גדלים או קטנים יחד).';
+const RULE_H='מה קורה לתוצאה: <b>בחיבור – אותו כיוון</b>. בחיסור: המחוסר – <b>אותו כיוון</b>, המחסר – <b>הפוך</b>.';
 
 /* ===== numbers by level. e = how hard the numbers are (צעד צעד uses one notch easier) ===== */
 const lvE=(L,easy)=>easy?Math.max(0,L-1):L;
@@ -99,6 +125,13 @@ const T={
  H:{name:'נעזרים בתרגיל פתור',sub:'מה השתנה – ומה יקרה לתוצאה?'}
 };
 const ops={'+':(a,b)=>a+b,'−':(a,b)=>a-b};
+const STEPS={
+ E:['<b>מעתיקים:</b> מעל הריבוע רושמים את המספר שעומד מולו.','<b>משווים:</b> מתחת למספר שהשתנה רושמים בכמה (+ או −).','<b>מתקנים:</b> בחיבור – <b>הפוך</b>. בחיסור – <b>אותו כיוון</b>. רושמים ליד המספר שהעתקנו.','<b>מחשבים</b>, ובודקים ששני הצדדים שווים.'],
+ I:['מוצאים את הגבול: פותרים כאילו כתוב =.','מחליטים לאיזה צד של הגבול צריכה להגיע התוצאה.','בחיסור: כדי שיישאר <b>פחות</b> – מורידים <b>יותר</b>.','בוחרים מספר, ובודקים אותו בתרגיל.'],
+ C:['מוצאים מה <b>משותף</b> לשני הצדדים.','משווים רק את מה ש<b>שונה</b>.','בחיבור: מוסיפים יותר ← יוצא יותר. בחיסור: מורידים יותר ← נשאר <b>פחות</b>.','כותבים את הסימן: הפתח פונה לצד הגדול.'],
+ M:['מוצאים מה משותף לשני הצדדים.','מוצאים את הגבול – המספר שנותן שוויון.','בוחרים מספר בצד הנכון של הגבול.','בודקים: מציבים את המספר ומחשבים.'],
+ H:['<b>מעתיקים:</b> מעל ה-? רושמים את התוצאה של התרגיל הפתור.','<b>משווים:</b> מתחת למספר שהשתנה רושמים בכמה (+ או −).','<b>מתקנים:</b> בחיבור – <b>אותו כיוון</b>. בחיסור – המחוסר <b>אותו כיוון</b>, המחסר <b>הפוך</b>.','<b>מחשבים</b> את התוצאה – בלי לחשב מההתחלה.']};
+const stepsBox=(k,open,cur)=>`<details class="stp"${open?' open':''}><summary>🪜 השלבים לפתרון</summary><ol>${STEPS[k].map((x,i)=>`<li${cur==null||cur<0?'':i===cur?' class="on"':i<cur?' class="ok"':''}>${x}</li>`).join('')}</ol></details>`;
 
 /* E: a ∘ b = c ∘ d with one missing */
 function genE(L,easy){const e=lvE(L,easy),Z=sizes[Math.min(e,3)],big=L===4&&!easy;
@@ -114,12 +147,32 @@ function genE(L,easy){const e=lvE(L,easy),Z=sizes[Math.min(e,3)],big=L===4&&!eas
  const Ls=swap?side(R0,1):side(L0,0),Rs=swap?side(L0,0):side(R0,1),Lf=swap?side(R0,0):side(L0,0),Rf=swap?side(L0,0):side(R0,0);
  const from=L0[j],to=R0[j],dd=to-from,grew=dd>0,nm=t==='+'?'המחובר':(j===0?'המחוסר':'המחסר'),nmQ=t==='+'?'המחובר החסר':(miss===0?'המחוסר החסר':'המחסר החסר');
  const same=t==='−',wrong=same?L0[miss]-dd:L0[miss]+dd;
- const h1=`משווים את המספרים שעומדים זה מול זה: ${N(from)} ← ${N(to)}. ${nm} ${grew?'גדל':'קטן'} ב-${N(Math.abs(dd))}.`;
- const h2=t==='+'?`בחיבור זזים <b>הפוך</b>: כדי שהסכום לא ישתנה, ${nmQ} צריך ${grew?'לקטון':'לגדול'} ב-${N(Math.abs(dd))}.`:`בחיסור זזים <b>באותו כיוון</b>: כדי שההפרש לא ישתנה, ${nmQ} צריך ${grew?'לגדול':'לקטון'} ב-${N(Math.abs(dd))}.`;
+ const copy=L0[miss],fix=t==='+'?-dd:dd,AD=Math.abs(dd),fs=fix>0?'+':'−';
+ const sideT=(arr,hide)=>[hide&&miss===0?'?':String(arr[0]),t,hide&&miss===1?'?':String(arr[1])];
+ const fo=swap?4:0,bo=swap?0:4,tk=swap?[...sideT(R0,1),'=',...sideT(L0,0)]:[...sideT(L0,0),'=',...sideT(R0,1)];
+ const note=noteFn(tk,bo+miss*2,copy,[[bo+j*2,dd]],[fix],ans,fo+miss*2);
+ const h1=`<b>מעתיקים</b> מעל הריבוע את ${N(copy)} – המספר שעומד מולו. <b>משווים:</b> ${N(from)} ← ${N(to)}, ולכן מתחת ל-${N(to)} רושמים ${sgnS(dd)}.`;
+ const h2=`<b>מתקנים:</b> ${t==='+'?'בחיבור – <b>הפוך</b>':'בחיסור – <b>אותו כיוון</b>'}. ליד ${N(copy)} כותבים ${sgnS(fix)}: ${EX(`${copy} ${fs} ${AD} = ${ans}`)}`;
  const res=val(L0);
- const p={head:EX(`${Ls} = ${Rs}`),vis:k=>balance(k?Lf:Ls,k?Rf:Rs,0,'='),hints:[h1,h2],
-  why:`${h1} ${h2}<br>בדיקה: ${EX(Lf+' = '+res)} · ${EX(Rf+' = '+res)} ✓`,
-  parts:[{ask:'מה המספר החסר?',type:'num',ans,traps:[[wrong,'dir',same?'בחיסור שני המספרים זזים <b>באותו כיוון</b>. בדקו שוב.':'בחיבור, כשמחובר אחד קטן – השני צריך לגדול (ולהפך).'],[L0[miss],'dir','זה המספר מהצד השני. בדקו: מה השתנה בצד הזה?']],alt:[ans+(D>9?10:1),ans-(D>9?10:1)]}]};
+ const tryS=(str,v)=>str.replace('?',v),sv=x=>{const q=x.split(' ');return ops[q[1]](+q[0],+q[2])};
+ const tiltOf=v=>{const l=sv(tryS(Ls,v)),r=sv(tryS(Rs,v));return l>r?-1:l<r?1:0},tc=tiltOf(copy);
+ const tryVis=v=>{const l=sv(tryS(Ls,v)),r=sv(tryS(Rs,v));return balance(tryS(Ls,v),tryS(Rs,v),l>r?-1:l<r?1:0,l>r?'>':l<r?'<':'=')};
+ const p={head:EX(`${Ls} = ${Rs}`),note,noteHint:[2,3],rule:RULE_E,
+  vis:k=>k===9?balance(Lf,Rf,0,'=',easy?tc||pick([-1,1]):pick([-1,1])):big&&k>=1?balance(Lf,Rf,0,'='):easy&&k>=1?tryVis(copy):balance(Ls,Rs,0,'='),
+  tryVis,
+  tryMsg:v=>{const l=sv(tryS(Ls,v)),r=sv(tryS(Rs,v));return l===r?'':`עם ${N(v)} המאזניים לא מאוזנים: ${EX(`${tryS(Ls,v)} = ${l}`)} · ${EX(`${tryS(Rs,v)} = ${r}`)}.`},hints:easy?[]:[h1,h2],
+  why:`${h1}<br>${h2}<br>בדיקה: ${EX(Lf+' = '+res)} · ${EX(Rf+' = '+res)} ✓`,parts:[]};
+ const wrongMsg=t==='+'?'בחיבור, כשמספר אחד קטן – השני צריך לגדול (ולהפך).':'בחיסור שני המספרים זזים <b>באותו כיוון</b>. בדקו שוב.';
+ if(easy){const cs=[...new Set([copy,L0[j],R0[j]])];
+  p.parts.push({ask:'<b>שלב 1 – מעתיקים:</b> איזה מספר רושמים מעל הריבוע?',type:'choice',tag:'copy',opts:shuf(cs).map(v=>[String(v),N(v)]),ans:String(copy),
+    traps:[[String(L0[j]),'copy','מעתיקים את המספר שעומד <b>מול</b> הריבוע – באותו מקום, בצד השני.'],[String(R0[j]),'copy','המספר הזה נמצא בצד של הריבוע. מעתיקים מהצד השני.']].filter(x=>x[0]!==String(copy)),
+    hints:['מעל הריבוע רושמים את המספר שעומד מולו בצד השני – באותו מקום בתרגיל.']},
+   {ask:`<b>שלב 2 – משווים:</b> ${N(from)} ← ${N(to)}. מה רושמים מתחת ל-${N(to)}?`,type:'choice',tag:'cmp',opts:PM(dd),ans:dd>0?'p':'m',traps:[[dd>0?'m':'p','cmp',`${N(to)} ${grew?'גדול':'קטן'} מ-${N(from)}.`]],hints:[`${N(to)} ${grew?'גדול':'קטן'} מ-${N(from)} ב-${N(AD)}.`]},
+   {ask:`<b>שלב 3 – מתקנים:</b> מה כותבים ליד ${N(copy)}?`,type:'choice',tag:'dir',opts:PM(fix),ans:fix>0?'p':'m',traps:[[fix>0?'m':'p','dir',wrongMsg]],
+    hints:[t==='+'?`בחיבור – <b>הפוך</b>. מתחת רשום ${sgnS(dd)}, אז ליד ${N(copy)} כותבים את ההפך.`:`בחיסור – <b>אותו כיוון</b>. מתחת רשום ${sgnS(dd)}, אז גם ליד ${N(copy)} כותבים ${sgnS(dd)}.`]},
+   {ask:`<b>שלב 4 – מחשבים:</b> ${EX(`${copy} ${fs} ${AD} = ?`)}`,type:'num',box:1,ans,traps:[[wrong,'dir','זה בכיוון ההפוך. בדקו את שלב 3.'],[copy,'calc','זה המספר שהעתקנו – עוד לא תיקנו אותו.']],alt:[ans+(AD>9?10:1),ans+(AD>9?100:2)],
+    hints:[`${fix>0?'מוסיפים':'מורידים'} ${N(AD)} ${fix>0?'ל':'מ'}-${N(copy)}.`]})}
+ else p.parts.push({ask:'מה המספר החסר?',type:'num',box:1,ans,traps:[[wrong,'dir',wrongMsg],[copy,'dir','זה המספר שעומד מול הריבוע. עכשיו צריך לתקן אותו.']],alt:[ans+(AD>9?10:1),ans-(AD>9?10:1)]});
  if(big)p.parts.push({ask:t==='+'?'ומה הסכום בכל צד?':'ומה ההפרש בכל צד?',type:'num',ans:res,traps:[],alt:[res+100,res-10]});
  return p}
 
@@ -180,7 +233,9 @@ function genM(L,easy){const e=lvE(L,easy),Z=sizes[Math.min(e,3)];
  const L0=ex.split(' > ').length>1?ex.split(' > '):ex.split(' < '),sg=ex.includes(' > ')?'>':'<';
  const sideV=(s,x)=>{const t=s.replace('?',x).split(' ');return t[1]==='+'?+t[0]+ +t[2]:+t[0]-+t[2]};
  const exV=rel==='<'?Math.max(0,lim-1):lim+1,sub=(str,x)=>str.replace('?',x);
- const p={head:EX(ex),vis:k=>k?balance(sub(L0[0],exV),sub(L0[1],exV),sideV(L0[0],exV)>sideV(L0[1],exV)?-1:1,sg):balance(L0[0],L0[1],0,'?'),
+ const tv=v=>{const l=sideV(L0[0],v),r=sideV(L0[1],v);return balance(sub(L0[0],v),sub(L0[1],v),l>r?-1:l<r?1:0,l>r?'>':l<r?'<':'=')};
+ const p={head:EX(ex),vis:k=>k?tv(p.used??exV):balance(L0[0],L0[1],0,'?'),tryVis:v=>tv(v),
+  tryMsg:v=>{const l=sideV(L0[0],v),r=sideV(L0[1],v);return `עם ${N(v)}: ${EX(`${sub(L0[0],v)} = ${l}`)} · ${EX(`${sub(L0[1],v)} = ${r}`)}. ${l===r?'יוצא שוויון.':`הצד ה${(l>r)===(sg==='>')?'נכון':'לא נכון'} כבד יותר.`}`},
   hints:(T0.sub?['בחיסור: מורידים <b>יותר</b> ← נשאר <b>פחות</b>. מורידים <b>פחות</b> ← נשאר <b>יותר</b>.']:['מה משותף לשני הצדדים? מסתכלים רק על מה ששונה.']).concat([`המספר החסר צריך להיות ${rel==='<'?'קטן':'גדול'} מ-${N(lim)}.`]),
   why:`מתאים כל מספר ${rel==='<'?'קטן':'גדול'} מ-${N(lim)}${T0.sub&&rel==='>'?` (ולא יותר מ-${N(a)})`:''}. למשל ${EX(sub(ex,exV))}`,parts:[]};
  if(easy){const good=rel==='<'?Math.max(1,lim-pick([1,10,100].filter(x=>x<lim))):lim+pick([1,10,100]);const bad=[lim,rel==='<'?lim+pick([10,100]):Math.max(1,lim-pick([10,100])),rel==='<'?lim+1:lim-1].filter(x=>x>0&&!ok(x));
@@ -193,26 +248,46 @@ function genM(L,easy){const e=lvE(L,easy),Z=sizes[Math.min(e,3)];
 function genH(L,easy){const e=lvE(L,easy),Z=sizes[Math.min(e,3)];let a=ri(...Z.a),b=ri(...Z.a);if(e>=1){a=Math.round(a/Z.s)*Z.s;b=Math.round(b/Z.s)*Z.s}
  const t=e===0?'+':pick(['+','−']);if(t==='−'&&b>=a)[a,b]=[b+Z.s*30,a];const d=pick(Z.d),f=pick(Z.d);const R=ops[t](a,b);
  const three=L===4&&!easy;let c=three?rr(100,900,100):0;
- const kinds=e<=1?['a+','b+','a-','b-']:['a+','b-','ab=','ab+','b+'];const k=pick(kinds);let a2=a,b2=b;
- if(k==='a+')a2=a+d;if(k==='a-')a2=a-d;if(k==='b+')b2=b+d;if(k==='b-')b2=Math.max(1,b-d);if(k==='ab=')t==='+'?(a2=a+d,b2=b-d):(a2=a+d,b2=b+d);if(k==='ab+')a2=a+d,b2=t==='+'?b+f:b+f;
- if(a2<1||b2<1||(t==='−'&&b2>=a2))return genH(L,easy);
+ const kinds=e<=1||easy?['a+','b+','a-','b-']:['a+','b-','ab=','ab+','b+'];const k=pick(kinds);let a2=a,b2=b;
+ if(k==='a+')a2=a+d;if(k==='a-')a2=a-d;if(k==='b+')b2=b+d;if(k==='b-')b2=Math.max(1,b-d);if(k==='ab=')t==='+'?(a2=a+d,b2=b-d):(a2=a+d,b2=b+d);if(k==='ab+')a2=a+d,b2=b+f;
+ if(a2<1||b2<1||(t==='−'&&b2>=a2)||(a2===a&&b2===b))return genH(L,easy);
  let base=`${a} ${t} ${b}`+(three?` + ${c}`:'')+` = ${R+c}`,c2=three?c+pick([-100,100]):0,var_=`${a2} ${t} ${b2}`+(three?` + ${c2}`:''),ans=ops[t](a2,b2)+c2;
- const ch=[];if(a2!==a)ch.push(`${N(a)} ← ${N(a2)}: ${a2>a?'גדל':'קטן'} ב-${N(Math.abs(a2-a))}`);if(b2!==b)ch.push(`${N(b)} ← ${N(b2)}: ${b2>b?'גדל':'קטן'} ב-${N(Math.abs(b2-b))}`);if(three&&c2!==c)ch.push(`${N(c)} ← ${N(c2)}: ${c2>c?'גדל':'קטן'} ב-${N(Math.abs(c2-c))}`);
- const p={head:`<div class="sm mut" style="font-size:17px">התרגיל הפתור: ${EX(base)}</div>${EX(var_+' = ?')}`,vis:()=>'',hints:[`מה השתנה? ${ch.join(' · ')}`,t==='−'?'בחיסור: כשהמחוסר גדל – ההפרש גדל. כשהמחסר גדל – ההפרש קטן.':'בחיבור: כל מה שמחובר מוסיף – גם לסכום מתווסף.'],
-  why:`${ch.join(' · ')}. לכן: ${EX(var_+' = '+ans)}`,parts:[{ask:'מה התוצאה? בלי לחשב מההתחלה.',type:'num',ans,traps:t==='−'&&b2!==b?[[R+(b2-b),'dir','כשהמחסר גדל – מורידים יותר, אז ההפרש <b>קטן</b>.']]:[],alt:[ans+(e?100:1),ans-(e?10:2)]}]};
+ const Rb=R+c,tk=[...var_.split(' '),'=','?'],box=tk.length-1,chg=[],fix=[];
+ if(a2!==a){chg.push([0,a2-a]);fix.push(a2-a)}if(b2!==b){chg.push([2,b2-b]);fix.push(t==='+'?b2-b:b-b2)}if(three&&c2!==c){chg.push([4,c2-c]);fix.push(c2-c)}
+ const net=ans-Rb,nm=i=>i===0?(t==='+'?'המחובר':'המחוסר'):i===2?(t==='+'?'המחובר':'המחסר'):'המחובר';
+ const ch=chg.map(([i,dl])=>{const o=i===0?a:i===2?b:c;return `${N(o)} ← ${N(o+dl)}: ${nm(i)} ${dl>0?'גדל':'קטן'} ב-${N(Math.abs(dl))}`});
+ const fixTxt=fix.filter(x=>x).map(x=>` ${x<0?'−':'+'} ${Math.abs(x)}`).join('');/* the hint shows each change; the note above shows them together */
+ const h1=`<b>מעתיקים</b> מעל ה-? את ${N(Rb)} – התוצאה של התרגיל הפתור. <b>משווים:</b> ${ch.join(' · ')}.`;
+ const h2=`<b>מתקנים:</b> ${t==='−'?'בחיסור – המחוסר <b>אותו כיוון</b>, המחסר <b>הפוך</b>':'בחיבור – <b>אותו כיוון</b>'}: ${EX(`${Rb}${fixTxt} = ${ans}`)}`;
+ const p={head:EX(var_+' = ?'),pre:`<div class="sol">התרגיל הפתור: ${EX(base)}</div>`,note:noteFn(tk,box,Rb,chg,fix,ans),noteHint:[2,3],rule:RULE_H,vis:()=>'',hints:easy?[]:[h1,h2],
+  why:`${h1}<br>${h2}`,parts:[]};
+ p.head=p.pre+p.head;
+ const flip=t==='−'&&chg.some(x=>x[0]===2),wrongMsg=flip?'כשהמחסר גדל – מורידים יותר, אז ההפרש <b>קטן</b> (ולהפך).':'כשמספר בתרגיל גדל – גם התוצאה גדלה (ולהפך).';
+ if(easy){const [ci,cd]=chg[0],fx=fix[0],newN=+tk[ci],oldN=ci===0?a:b,AD=Math.abs(cd);
+  const cs=[...new Set([Rb,newN,oldN])];
+  p.parts.push({ask:'<b>שלב 1 – מעתיקים:</b> מה רושמים מעל ה-?',type:'choice',tag:'copy',opts:shuf(cs).map(v=>[String(v),N(v)]),ans:String(Rb),
+    traps:[[String(newN),'copy','מעתיקים את <b>התוצאה</b> של התרגיל הפתור.'],[String(oldN),'copy','מעתיקים את <b>התוצאה</b> של התרגיל הפתור – המספר שאחרי =.']].filter(x=>x[0]!==String(Rb)),hints:['מעל ה-? רושמים את התוצאה של התרגיל הפתור (המספר שאחרי =).']},
+   {ask:`<b>שלב 2 – משווים:</b> ${N(oldN)} ← ${N(newN)}. מה רושמים מתחת ל-${N(newN)}?`,type:'choice',tag:'cmp',opts:PM(cd),ans:cd>0?'p':'m',traps:[[cd>0?'m':'p','cmp',`${N(newN)} ${cd>0?'גדול':'קטן'} מ-${N(oldN)}.`]],hints:[`${N(newN)} ${cd>0?'גדול':'קטן'} מ-${N(oldN)} ב-${N(AD)}.`]},
+   {ask:`<b>שלב 3 – מתקנים:</b> מה כותבים ליד ${N(Rb)}?`,type:'choice',tag:'dir',opts:PM(fx),ans:fx>0?'p':'m',traps:[[fx>0?'m':'p','dir',wrongMsg]],hints:[ci===2&&t==='−'?`המחסר השתנה – בחיסור זה <b>הפוך</b>. מתחת רשום ${sgnS(cd)}, אז ליד ${N(Rb)} כותבים את ההפך.`:`${t==='+'?'בחיבור':'המחוסר השתנה – בחיסור זה'} <b>אותו כיוון</b>. מתחת רשום ${sgnS(cd)}, אז גם ליד ${N(Rb)} כותבים ${sgnS(cd)}.`]},
+   {ask:`<b>שלב 4 – מחשבים:</b> ${EX(`${Rb} ${fx>0?'+':'−'} ${Math.abs(fx)} = ?`)}`,type:'num',box:1,ans,traps:[[Rb-fx,'dir','זה בכיוון ההפוך. בדקו את שלב 3.'],[Rb,'calc','זו התוצאה הישנה – עוד לא תיקנו אותה.']],alt:[ans+(e?100:1),ans+(e?10:2)],hints:[`${fx>0?'מוסיפים':'מורידים'} ${N(Math.abs(fx))} ${fx>0?'ל':'מ'}-${N(Rb)}.`]})}
+ else p.parts.push({ask:'מה התוצאה? בלי לחשב מההתחלה.',type:'num',box:1,ans,traps:[[Rb-net,'dir',wrongMsg],[Rb,'calc','זו התוצאה של התרגיל הפתור. מה השתנה?']].filter(x=>x[0]!==ans&&x[0]>=0),alt:[ans+(e?100:1),ans-(e?10:2)]});
  return p}
 const GEN={E:genE,I:genI,C:genC,M:genM,H:genH};
 
 /* ===== explanations, with something to try ===== */
 const EXPL={
- E:()=>`<div class="ex2"><b>שוויון = מאזניים מאוזנים.</b> לא מחשבים מיד: משווים את המספרים שעומדים זה מול זה.<div class="vis">${balance('120 + 350','? + 250',0,'=')}</div><ol><li>${N(350)} ← ${N(250)}: <b>קטן</b> ב-${N(100)}.</li><li><b>בחיבור</b> זזים הפוך: המחובר השני <b>גדל</b> ב-${N(100)} ← ${N(220)}.</li><li>בדיקה: ${EX('120 + 350 = 470')} · ${EX('220 + 250 = 470')} ✓</li></ol><div class="rule">חיבור – זזים <b>הפוך</b>. חיסור – זזים <b>באותו כיוון</b>: ${EX('850 − 100 = 950 − 200')}</div></div>`,
+ E:()=>`<div class="ex2"><b>שוויון = מאזניים מאוזנים.</b> לא מחשבים מיד – <b>מעתיקים ומתקנים</b>.<div class="prob" id="en" style="font-size:25px"></div><div class="vis" id="ev"></div><p class="do" id="ec" aria-live="polite" style="min-height:3.2em"></p><div class="row" style="justify-content:center"><button class="btn" id="eb">הקודם</button><button class="btn pri" id="ef">הבא</button></div><div class="rule">📏 ${RULE_E}<br>למשל בחיסור: ${EX('850 − 100 = 950 − 200')} – שני המספרים גדלו ב-${N(100)}.</div></div>`,
  I:()=>`<div class="ex2"><b>ב-= יש תשובה אחת. ב-<span class="n">&lt;</span> או <span class="n">&gt;</span> יש הרבה.</b> מוצאים קודם את הגבול, ואז מחליטים לאיזה צד ממנו.<div class="prob" style="font-size:22px">${EX('4700 + ? < 5000')}</div><div class="vis" id="xv"></div><label class="do" for="xs" style="display:block">הזיזו: מה שמים במקום ה-? <span class="n" id="xn"></span></label><input type="range" class="sl" id="xs" min="0" max="600" step="50" value="100"><p id="xt" class="do" aria-live="polite"></p><div class="rule">הגבול: ${EX('4700 + 300 = 5000')}. מתאים כל מספר <b>קטן</b> מ-${N(300)}. הגדול ביותר: ${N(299)}.</div></div>`,
  C:()=>`<div class="ex2"><b>משווים בלי לחשב:</b> מוצאים מה <b>משותף</b> לשני הצדדים, ומסתכלים רק על מה ש<b>שונה</b>.<div class="vis">${balance('900 − 100','900 − 200',-1,'>')}</div><ul><li>בשני הצדדים מתחילים מ-${N(900)}.</li><li>משמאל מורידים <b>פחות</b> (${N(100)}) – לכן נשאר <b>יותר</b>.</li></ul><div class="rule">בחיבור: מוסיפים יותר ← יוצא יותר. בחיסור: מורידים יותר ← נשאר <b>פחות</b>.<br>שני המספרים בחיסור גדלו באותה כמות? ההפרש לא השתנה.</div></div>`,
  M:()=>`<div class="ex2"><b>כמה תשובות נכונות!</b> מה משותף לשני הצדדים? מה שנשאר קובע.<div class="prob" style="font-size:22px">${EX('700 + 200 > ? + 200')}</div><div class="vis" id="mv"></div><label class="do" for="ms" style="display:block">נסו מספר במקום ה-?: <span class="n" id="mn"></span></label><input type="range" class="sl" id="ms" min="500" max="900" step="50" value="600"><p id="mt" class="do" aria-live="polite"></p><div class="rule">בשני הצדדים מוסיפים ${N(200)} – לכן ה-? צריך להיות <b>קטן</b> מ-${N(700)}.</div></div>`,
- H:()=>`<div class="ex2"><b>נעזרים בתרגיל פתור.</b> לא מחשבים מההתחלה – בודקים מה השתנה.<div class="prob" style="font-size:22px"><div class="sm mut" style="font-size:17px">פתור: ${EX('5750 − 2300 = 3450')}</div>${EX('5850 − 2300 = ?')}</div><ol><li>${N(5750)} ← ${N(5850)}: המחוסר <b>גדל</b> ב-${N(100)}.</li><li>המחוסר גדל ← גם ההפרש גדל ב-${N(100)}: <b>${N(3550)}</b>.</li></ol><div class="rule">בחיסור: המחוסר גדל ← ההפרש גדל. המחסר גדל ← ההפרש <b>קטן</b>.</div></div>`
+ H:()=>`<div class="ex2"><b>נעזרים בתרגיל פתור.</b> לא מחשבים מההתחלה – בודקים מה השתנה.<div class="prob" style="font-size:25px"><div class="sol">פתור: ${EX('5750 − 2300 = 3450')}</div>${noteFn(['5850','−','2300','=','?'],4,3450,[[0,100]],[100],3550)(4)}</div><ol><li><b>מעתיקים:</b> מעל ה-? רושמים ${N(3450)} – התוצאה הפתורה.</li><li><b>משווים:</b> ${N(5750)} ← ${N(5850)}, מתחת רושמים ${sgnS(100)}.</li><li><b>מתקנים:</b> המחוסר גדל ← גם ההפרש גדל: ${EX('3450 + 100 = 3550')}.</li></ol><div class="rule">📏 ${RULE_H}<br>שימו לב: כאן מחפשים <b>תוצאה</b>, ולכן הכלל שונה מהמאזניים.</div></div>`
 };
-function wireExpl(k){if(k==='I'){const s=$('#xs'),go=()=>{const v=+s.value,r=4700+v,ok=r<5000;$('#xn').innerHTML=N(v);$('#xv').innerHTML=nline(4500,5200,{marks:[[4700,4700],[5000,5000,'var(--warn)'],[r,r,ok?'var(--ok)':'var(--red)']],jump:v?[4700,r,'+'+fmt(v)]:null});$('#xt').innerHTML=`${EX(`4700 + ${v} = ${r}`)} ${ok?'✓ קטן מ-'+fmt(5000):r===5000?'✗ שווה – לא קטן':'✗ גדול מ-'+fmt(5000)}`};s.oninput=go;go()}
- if(k==='M'){const s=$('#ms'),go=()=>{const v=+s.value,l=900,r=v+200;$('#mn').innerHTML=N(v);$('#mv').innerHTML=balance('700 + 200',`${v} + 200`,l>r?-1:l<r?1:0,l>r?'>':l<r?'<':'=');$('#mt').innerHTML=l>r?`✓ ${N(v)} מתאים`:`✗ ${N(v)} לא מתאים`};s.oninput=go;go()}}
+function wireExpl(k){if(k==='E'){const nf=noteFn(['120','+','350','=','?','+','250'],4,120,[[6,-100]],[100],220,0);let i=0;
+  const C=[`התרגיל: ${EX('120 + 350 = ? + 250')}. מה המספר החסר?`,`<b>מעתיקים:</b> מעל הריבוע רושמים ${N(120)} – המספר שעומד מולו. עם ${N(120)} המאזניים עוד לא מאוזנים.`,`<b>משווים:</b> ${N(350)} ← ${N(250)}. מתחת ל-${N(250)} רושמים ${sgnS(-100)}.`,`<b>מתקנים:</b> בחיבור – <b>הפוך</b>. ירד ${N(100)}, אז ליד ${N(120)} כותבים ${sgnS(100)}.`,`<b>מחשבים:</b> ${EX('120 + 100 = 220')}. בודקים: ${EX('120 + 350 = 470')} · ${EX('220 + 250 = 470')} ✓`];
+  const go=()=>{$('#en').innerHTML=nf(i);$('#ec').innerHTML=C[i];$('#ev').innerHTML=i===0?balance('120 + 350','? + 250',0,'='):i<4?balance('120 + 350','120 + 250',-1,'>',i===1?0:-1):balance('120 + 350','220 + 250',0,'=',-1);$('#eb').disabled=i===0;$('#ef').disabled=i===4};
+  $('#ef').onclick=()=>{if(i<4)i++;go()};$('#eb').onclick=()=>{if(i>0)i--;go()};go()}
+ if(k==='I'){const s=$('#xs'),go=()=>{const v=+s.value,r=4700+v,ok=r<5000;$('#xn').innerHTML=N(v);$('#xv').innerHTML=nline(4500,5200,{marks:[[4700,4700],[5000,5000,'var(--warn)'],[r,r,ok?'var(--ok)':'var(--red)']],jump:v?[4700,r,'+'+fmt(v)]:null});$('#xt').innerHTML=`${EX(`4700 + ${v} = ${r}`)} ${ok?'✓ קטן מ-'+fmt(5000):r===5000?'✗ שווה – לא קטן':'✗ גדול מ-'+fmt(5000)}`};s.oninput=go;go()}
+ if(k==='M'){let mt=0;const s=$('#ms'),go=()=>{const v=+s.value,l=900,r=v+200,tl=l>r?-1:l<r?1:0;$('#mn').innerHTML=N(v);$('#mv').innerHTML=balance('700 + 200',`${v} + 200`,tl,l>r?'>':l<r?'<':'=',mt);mt=tl;$('#mt').innerHTML=l>r?`✓ ${N(v)} מתאים`:`✗ ${N(v)} לא מתאים`};s.oninput=go;go()}}
 
 /* ===== server, or a stand-in on this device ===== */
 const demo=!API_URL;const DEMO={rows:[]};
@@ -224,60 +299,67 @@ async function send(rec){const q=(mem.get('wait')||[]).slice(-60);q.push(rec);me
 let busy=false;async function flush(){if(busy)return;busy=true;try{let q=mem.get('wait')||[];while(q.length){try{await api('save2',q[0])}catch(e){if(!e.srv||e.message==='עומס')break}q=(mem.get('wait')||[]).slice(1);mem.set('wait',q)}}finally{busy=false}}
 
 /* ===== screens ===== */
-const me={easy:true,done:mem.get('done')||{},seen:mem.get('seen')||{}};
+const me={easy:true,done:mem.get('done')||{},seen:mem.get('seen')||{},pep:+mem.get('pep')||0};
 const head=(t,p,btn)=>`<div class="top"><div class="in row sp"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${btn||''}</div></div>`;
 const show=h=>{app.innerHTML=h;scrollTo(0,0)};
 function start(){document.body.className='';show(head('פלפל ומאזניים','שוויון ואי-שוויון · עמ׳ 39–44')+`<div class="wrap"><h2 style="font-size:28px">איך מתרגלים היום?</h2><div class="vers"><button data-v="1"><b class="big">${VER.easy}</b><span>מספרים קטנים יותר, בוחרים תשובה, ציור בכל תרגיל</span></button><button data-v=""><b class="big">${VER.hard}</b><span>מספרים גדולים, כותבים את התשובה לבד</span></button></div><p class="mut">אפשר להחליף מתי שרוצים.</p><p class="mut sm">בלי שם ובלי הרשמה. המורה רואה רק סיכום של כל הכיתה, ולא יודע מי תרגל.</p></div>`);
  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{me.easy=!!b.dataset.v;home()})}
 const many=()=>me.easy?4:5,ver=()=>me.easy?VER.easy:VER.hard,other=()=>me.easy?VER.hard:VER.easy,dk=(k,l)=>(me.easy?'e':'h')+k+l;
 function home(){const done=me.done,ct=n=>n===1?'תרגול אחד':`${n} תרגולים`;
- show(head(ver(),'בוחרים נושא ורמה. אפשר להתחיל ב"מה צריך לדעת".',`<button class="btn" id="sw" style="background:none;color:inherit;border-color:currentColor">מעבר ל"${other()}"</button>`)+`<div class="wrap">${Object.entries(T).map(([k,t])=>{const w=done[dk(k,0)]||0;return`<section class="topic"><h2>${t.name}</h2><span class="mut">${esc(t.sub)}</span><div class="sub2"><button class="warm${me.seen[k]?' dn':''}" data-x="${k}">📖 מה צריך לדעת?</button>${me.easy?`<button class="warm${w?' dn':''}" data-k="${k}" data-l="0">חימום <small>מספרים קטנים${w?` · ${ct(w)}`:''}</small></button>`:'<span></span>'}</div><div class="lv">${[1,2,3,4].map(l=>{const n=done[dk(k,l)]||0;return`<button data-k="${k}" data-l="${l}" class="${n?'dn':''}"><span class="pp">${l<4?PEP.repeat(l):'<b style="font-size:19px;line-height:1">?</b>'}</span>${LV[l]}${n?`<small>${ct(n)}</small>`:''}</button>`}).join('')}</div></section>`}).join('')}</div>`);
+ show(head(ver(),`בוחרים נושא ורמה. אפשר להתחיל ב"מה צריך לדעת".<br><span class="pepc">${PEP} <b>${me.pep}</b> פלפלים</span>`,`<button class="btn" id="sw" style="background:none;color:inherit;border-color:currentColor">מעבר ל"${other()}"</button>`)+`<div class="wrap"><section class="mix"><h2 style="font-size:25px">🎯 לקראת המבחן</h2><span class="mut">תרגיל מכל נושא, בסדר מעורב</span><div class="lv lv3">${[1,2,3].map(l=>{const n=done[dk('X',l)]||0;return`<button data-m="${l}" class="${n?'dn':''}"><span class="pp">${PEP.repeat(l)}</span>${LV[l]}${n?`<small>${ct(n)}</small>`:''}</button>`}).join('')}</div></section>${Object.entries(T).map(([k,t])=>{const w=done[dk(k,0)]||0;return`<section class="topic"><h2>${t.name}</h2><span class="mut">${esc(t.sub)}</span><div class="sub2"><button class="warm${me.seen[k]?' dn':''}" data-x="${k}">📖 מה צריך לדעת?</button>${me.easy?`<button class="warm${w?' dn':''}" data-k="${k}" data-l="0">חימום <small>מספרים קטנים${w?` · ${ct(w)}`:''}</small></button>`:'<span></span>'}</div><div class="lv">${[1,2,3,4].map(l=>{const n=done[dk(k,l)]||0;return`<button data-k="${k}" data-l="${l}" class="${n?'dn':''}"><span class="pp">${l<4?PEP.repeat(l):'<b style="font-size:19px;line-height:1">?</b>'}</span>${LV[l]}${n?`<small>${ct(n)}</small>`:''}</button>`}).join('')}</div></section>`}).join('')}</div>`);
  $('#sw').onclick=()=>{me.easy=!me.easy;home()};
- app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>practice(b.dataset.k,+b.dataset.l));
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>practice(b.dataset.k,+b.dataset.l));app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>practiceMix(+b.dataset.m));
  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>explain(b.dataset.x))}
-function explain(k,then){me.seen[k]=1;mem.set('seen',me.seen);show(`<div class="wrap" style="padding-top:10px"><div class="row sp"><span class="sm mut">${T[k].name} · מה צריך לדעת</span><button class="lnk sm" id="quit">חזרה</button></div>${EXPL[k]()}<button class="btn pri wide" id="go">${then?'עכשיו תורי':'לתרגול'}</button></div>`);wireExpl(k);$('#quit').onclick=home;$('#go').onclick=then||(()=>practice(k,me.easy?0:1))}
+function explain(k,then){me.seen[k]=1;mem.set('seen',me.seen);show(`<div class="wrap" style="padding-top:10px"><div class="row sp"><span class="sm mut">${T[k].name} · מה צריך לדעת</span><button class="lnk sm" id="quit">חזרה</button></div>${EXPL[k]()}${stepsBox(k,true)}<button class="btn pri wide" id="go">${then?'עכשיו תורי':'לתרגול'}</button></div>`);wireExpl(k);$('#quit').onclick=home;$('#go').onclick=then||(()=>practice(k,me.easy?0:1))}
 
 /* ===== one practice ===== */
 let P=null;
 function practice(topic,level){if(!me.seen[topic])return explain(topic,()=>practice(topic,level));P={topic,level,n:many(),i:0,res:[]};next()}
-function next(){const p=GEN[P.topic](P.level,me.easy);p.k=0;p.r={ok:1,hints:0,err:[],t0:Date.now()};p.hi=0;P.p=p;part()}
+function practiceMix(level){P={mix:1,topic:'E',level,n:5,i:0,res:[],order:shuf([...'EICMH'])};next()}
+function next(){if(P.mix)P.topic=P.order[P.i%P.order.length];const p=GEN[P.topic](P.level,me.easy);p.k=0;p.r={ok:1,hints:0,err:[],t0:Date.now()};p.hi=0;P.p=p;part()}
 const miss=(p,tag)=>{p.r.ok=0;if(tag&&!p.r.err.includes(tag))p.r.err.push(tag)};
 const say=(h,cls)=>{let f=$('#fb');if(!f){f=document.createElement('div');f.id='fb';f.setAttribute('role','status');$('#st').append(f)}f.className='fb'+(cls?' '+cls:'');f.innerHTML=h;f.scrollIntoView({block:'nearest'})};
-function part(){const p=P.p,q=p.parts[p.k],ez=me.easy?' ez':'';const showVis=me.easy||P.level<2||p.k>0;
+function part(){const p=P.p,q=p.parts[p.k],ez=me.easy?' ez':'';const showVis=me.easy||P.level<2||p.k>0;if(p.ns==null)p.ns=0;
+ const HL=q.hints||p.hints;let qi=0;const setNote=st=>{p.ns=st;const b=$('#pb');if(b&&p.note)b.innerHTML=(p.pre||'')+p.note(st)};
+ const nextHint=()=>{if(q.hints)return q.hints[Math.min(qi++,q.hints.length-1)];const i=Math.min(p.hi++,p.hints.length-1);if(p.note&&p.noteHint)setNote(Math.max(p.ns,p.noteHint[i]));return p.hints[i]};
+ const more=()=>q.hints?qi<q.hints.length:p.hi<p.hints.length;
  const input=q.type==='num'&&!me.easy?`<div class="ans"><input id="a1" inputmode="numeric" aria-label="התשובה" autocomplete="off"><button class="btn pri" id="ck">בדיקה</button></div>`
   :q.type==='any'?`<div class="ans"><input id="a1" inputmode="numeric" aria-label="מספר מתאים" autocomplete="off"><button class="btn pri" id="ck">בדיקה</button></div>`
   :q.type==='two'?`<div class="ans"><input id="a1" inputmode="numeric" aria-label="מספר ראשון" autocomplete="off"><span class="n">${q.sym||''}</span><input id="a2" inputmode="numeric" aria-label="מספר שני" autocomplete="off"><button class="btn pri" id="ck">בדיקה</button></div>`
   :q.type==='sign'?`<div class="opts sg" id="op"></div>`:q.type==='chips'?`<div class="chips" id="cp">${q.cands.map(c=>`<button data-c="${c}" aria-pressed="false">${fmt(c)}</button>`).join('')}</div><button class="btn pri wide" id="ck">סימנתי</button>`:`<div class="opts" id="op"></div>`;
  show(`<div class="wrap" style="padding-top:10px"><div class="row sp"><span class="sm mut">${T[P.topic].name} · ${LV[P.level]} · תרגיל ${P.i+1} מתוך ${P.n}</span><button class="lnk sm" id="quit">יציאה</button></div>
-  <div class="prob${ez}">${p.head}</div><div class="vis" id="vis">${showVis?p.vis(p.k):''}</div>
-  <div id="st"><p class="do">${q.ask}</p>${input}${p.hints.length?'<button class="lnk" id="hn">💡 רמז</button>':''}</div></div>`);
- $('#quit').onclick=home;const h=$('#hn');if(h)h.onclick=()=>{p.r.hints++;p.r.ok=0;say('💡 '+p.hints[Math.min(p.hi,p.hints.length-1)],'h');p.hi++;if(p.hi>=p.hints.length)h.remove();const v=$('#vis');if(v&&!v.innerHTML)v.innerHTML=p.vis(0)};
+  <div class="prob${ez}" id="pb">${p.note?(p.pre||'')+p.note(p.ns):p.head}</div>${me.easy&&p.rule?`<div class="rule sm">📏 ${p.rule}</div>`:''}<div class="vis" id="vis">${showVis?p.vis(p.k):''}</div>${stepsBox(P.topic,me.easy&&P.i===0&&p.k===0,me.easy&&p.note?p.k:null)}
+  <div id="st"><p class="do">${q.ask}</p>${input}${HL.length?'<button class="lnk" id="hn">💡 רמז</button>':''}</div></div>`);
+ $('#quit').onclick=home;const h=$('#hn');if(h)h.onclick=()=>{p.r.hints++;p.r.ok=0;say('💡 '+nextHint(),'h');if(!more())h.remove();const v=$('#vis');if(v&&!v.innerHTML)v.innerHTML=p.vis(0)};
  let tries=0;
  const good=msg=>{app.querySelectorAll('#st input,#op button,#cp button').forEach(x=>x.disabled=true);const c=$('#ck');if(c)c.remove();if(h)h.remove();
-  const last=p.k===p.parts.length-1;if(last){$('#vis').innerHTML=p.vis(9)}say((msg||'נכון!')+(last&&p.r.ok?'':last?'<br>'+p.why:''),'g');nb(last)};
- const bad=(tag,msg)=>{tries++;miss(p,tag||q.tag||'calc');const v=$('#vis');if(v&&!v.innerHTML)v.innerHTML=p.vis(0);
-  if(tries>=3){app.querySelectorAll('#st input,#op button,#cp button').forEach(x=>x.disabled=true);const c=$('#ck');if(c)c.remove();if(h)h.remove();$('#vis').innerHTML=p.vis(9);say(`${q.ans!=null&&q.type!=='choice'&&q.type!=='sign'?`התשובה: <b>${typeof q.ans==='number'?N(q.ans):SG[q.ans]||''}</b><br>`:''}${p.why}`);nb(p.k===p.parts.length-1);return}
-  say((msg||(tries===1?'עוד לא. נסו שוב.':'עוד לא.'))+(tries>=2&&p.hints[p.hi]?`<br>💡 ${p.hints[Math.min(p.hi++,p.hints.length-1)]}`:''))};
+  const last=p.k===p.parts.length-1;if(last){$('#vis').innerHTML=p.vis(9);if(p.note)setNote(4)}else if(p.note&&me.easy){setNote(p.k+1);if(showVis)$('#vis').innerHTML=p.vis(p.k+1)}
+  say((msg||'נכון!')+(last&&p.r.ok?` <span class="pepc">+${PEPV[P.level]} ${PEP}</span>`:last?'<br>'+p.why:''),'g');nb(last)};
+ const bad=(tag,msg,tried)=>{tries++;miss(p,tag||q.tag||'calc');const v=$('#vis');if(tried!=null&&p.tryVis&&q.type!=='two'){v.innerHTML=p.tryVis(tried);msg=(msg?msg+'<br>':'')+(p.tryMsg?p.tryMsg(tried):'')}else if(v&&!v.innerHTML)v.innerHTML=p.vis(0);
+  if(tries>=3){app.querySelectorAll('#st input,#op button,#cp button').forEach(x=>x.disabled=true);const c=$('#ck');if(c)c.remove();if(h)h.remove();const last=p.k===p.parts.length-1;$('#vis').innerHTML=p.vis(last?9:p.k+1);if(p.note)setNote(last?4:p.k+1);
+   const ansT=q.type==='choice'?(q.opts.find(o=>o[0]===String(q.ans))||[])[1]:q.type==='sign'?SG[q.ans]:typeof q.ans==='number'?N(q.ans):'';say(`${ansT?`התשובה: <b>${ansT}</b><br>`:''}${last||!p.note?p.why:''}`);nb(last);return}
+  say((msg||(tries===1?'עוד לא. נסו שוב.':'עוד לא.'))+(tries>=2&&more()?`<br>💡 ${nextHint()}`:''))};
  const num=s=>{const v=String(s).replace(/[,\s]/g,'');return /^\d+$/.test(v)?+v:null};
  if(q.type==='num'&&me.easy){const pool=[...new Set([...(q.traps||[]).map(t=>t[0]),...(q.alt||[])])].filter(x=>x>=0&&x!==q.ans);
   const box=$('#op');box.innerHTML=shuf([q.ans,...shuf(pool).slice(0,2)]).map(v=>`<button data-v="${v}"><span class="n">${fmt(v)}</span></button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v===q.ans){b.classList.add('yes');good()}else{b.classList.add('no');b.disabled=true;const t=(q.traps||[]).find(t=>t[0]===v);bad(t&&t[1],t&&t[2])}})}
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v===q.ans){b.classList.add('yes');good()}else{b.classList.add('no');b.disabled=true;const t=(q.traps||[]).find(t=>t[0]===v);bad(t&&t[1],t&&t[2],q.box?v:null)}})}
  else if(q.type==='choice'||q.type==='sign'){const box=$('#op');const opts=q.type==='sign'?[['<','&lt;'],['=','='],['>','&gt;']]:q.opts;box.innerHTML=opts.map(([v,t])=>`<button data-v="${esc(v)}">${t}</button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v===String(q.ans)){b.classList.add('yes');good(q.type==='sign'?`נכון! ${EX(p.head.replace(/<[^>]+>/g,'').replace('?',q.ans))}`:'')}else{b.classList.add('no');b.disabled=true;const t=(q.traps||[]).find(t=>String(t[0])===v);bad(t&&t[1],t&&t[2]||(q.type==='sign'?(t&&t[1]==='subr'?'בחיסור: מורידים פחות ← נשאר יותר.':t&&t[1]==='eq'?'בדקו שוב: אולי שני הצדדים שווים?':'הסתכלו מה שונה בין הצדדים.'):''))}})}
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v===String(q.ans)){if(P.topic==='M')p.used=+v;b.classList.add('yes');good(q.type==='sign'?`נכון! ${EX(p.head.replace(/<[^>]+>/g,'').replace('?',q.ans))}`:'')}else{b.classList.add('no');b.disabled=true;const t=(q.traps||[]).find(t=>String(t[0])===v);const tried=P.topic==='M'&&/^\d+$/.test(v)?+v:null;bad(t&&t[1],t&&t[2]||(q.type==='sign'?(t&&t[1]==='subr'?'בחיסור: מורידים פחות ← נשאר יותר.':t&&t[1]==='eq'?'בדקו שוב: אולי שני הצדדים שווים?':'הסתכלו מה שונה בין הצדדים.'):''),tried)}})}
  else if(q.type==='chips'){app.querySelectorAll('#cp button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
   $('#ck').onclick=()=>{const on=[...app.querySelectorAll('#cp button')].map(b=>({v:+b.dataset.c,on:b.getAttribute('aria-pressed')==='true'}));if(!on.some(x=>x.on))return say('לוחצים על מספר כדי לסמן אותו.');const wrongOn=on.find(x=>x.on&&!q.ok(x.v)),missOff=on.find(x=>!x.on&&q.ok(x.v));if(!wrongOn&&!missOff)return good('מצוין! סימנתם את כל המתאימים.');bad(wrongOn?'edge':'side',wrongOn?`בדקו את ${N(wrongOn.v)}: מה יוצא כשמציבים אותו?`:'חסר מספר שמתאים. בדקו שוב.')}}
  else{const go=()=>{const v=num($('#a1').value);if(v==null)return say('כתבו מספר.');
    if(q.type==='two'){const w=num($('#a2').value);if(w==null)return say('כתבו שני מספרים.');return q.ok(v,w)?good(`נכון! ${N(v)} ו-${N(w)} מתאימים.`):bad('calc','בדקו: מה יוצא כשמחשבים?')}
-   if(q.type==='any'){if(q.ok(v))return good(`נכון! ${N(v)} מתאים.`);const t=(q.traps||[]).find(t=>t[0]===v);return bad(t?t[1]:q.tag,t?t[2]:`בדקו: מה יוצא כשמציבים ${N(v)}?`)}
-   if(v===q.ans)return good();const t=(q.traps||[]).find(t=>t[0]===v);bad(t?t[1]:'calc',t?t[2]:'')};
+   if(q.type==='any'){if(q.ok(v)){p.used=v;return good(`נכון! ${N(v)} מתאים.`)}const t=(q.traps||[]).find(t=>t[0]===v);return bad(t?t[1]:q.tag,t?t[2]:'',v)}
+   if(v===q.ans)return good();const t=(q.traps||[]).find(t=>t[0]===v);bad(t?t[1]:'calc',t?t[2]:'',q.box?v:null)};
   $('#ck').onclick=go;app.querySelectorAll('#st input').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')go()});setTimeout(()=>{const a=$('#a1');if(a)a.focus({preventScroll:true})},50)}}
 function nb(last){const b=document.createElement('button');b.className='btn pri wide';b.style.marginTop='12px';b.textContent=last?(P.i<P.n-1?'לתרגיל הבא':'לסיכום'):'להמשך';b.onclick=()=>{if(!last){P.p.k++;return part()}endProblem()};$('#st').append(b);b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
-function endProblem(){const p=P.p,r=p.r;const rec={easy:me.easy,topic:P.topic,level:P.level,ok:r.ok,hints:Math.min(99,r.hints),sec:Math.min(9999,Math.round((Date.now()-r.t0)/1000)),err:r.err};P.res.push(rec);send(rec);if(++P.i<P.n)next();else summary()}
-function summary(){const d=dk(P.topic,P.level);me.done[d]=(me.done[d]||0)+1;mem.set('done',me.done);const n=P.res.length,ok=P.res.filter(x=>x.ok).length,all=ok/n,L=P.level,e={};P.res.forEach(x=>x.err.forEach(k=>e[k]=(e[k]||0)+1));const top=Object.entries(e).sort((a,b)=>b[1]-a[1])[0];
- const nx=all>=.8&&L<4?[`לרמה הבאה: ${LV[L+1]}`,L+1]:all>=.8&&me.easy?[`לנסות את "${VER.hard}"`,2,1]:all<.5&&L>(me.easy?0:1)?[`לחזק קודם: ${LV[L-1]}`,L-1]:all<.5&&!me.easy?[`לחזק ב"${VER.easy}"`,1,1]:['עוד תרגול ברמה הזאת',L];
- show(head(all>=.8?'איזה יופי!':all>=.5?'עבודה טובה!':'סיימתם, כל הכבוד על המאמץ!',`${T[P.topic].name} · ${LV[L]}`)+`<div class="wrap"><div class="score"><div><span>בלי טעות ובלי רמז</span><i><b style="width:${all*100}%"></b></i><span dir="ltr">${ok}/${n}</span></div></div>
-  <p>${top?`בפעם הבאה שימו לב: <b>${ERR[top[0]]}</b>.`:'הצלחתם בכל התרגילים!'}</p><div style="display:grid;gap:10px"><button class="btn pri" id="a">${nx[0]}</button><button class="btn" id="x">📖 לחזור על ההסבר</button><button class="btn" id="b">לכל הנושאים</button></div></div>`);
- $('#a').onclick=()=>{if(nx[2])me.easy=!me.easy;practice(P.topic,nx[1])};$('#x').onclick=()=>explain(P.topic);$('#b').onclick=home}
+function endProblem(){const p=P.p,r=p.r;const rec={easy:me.easy,topic:P.topic,level:P.level,ok:r.ok,hints:Math.min(99,r.hints),sec:Math.min(9999,Math.round((Date.now()-r.t0)/1000)),err:r.err};P.res.push(rec);send(rec);if(r.ok){const g=PEPV[P.level];me.pep+=g;P.got=(P.got||0)+g;mem.set('pep',me.pep)}if(++P.i<P.n)next();else summary()}
+function summary(){const d=dk(P.mix?'X':P.topic,P.level);if(!P.counted){me.done[d]=(me.done[d]||0)+1;mem.set('done',me.done);P.counted=1}const n=P.res.length,ok=P.res.filter(x=>x.ok).length,all=ok/n,L=P.level,e={};P.res.forEach(x=>x.err.forEach(k=>e[k]=(e[k]||0)+1));const top=Object.entries(e).sort((a,b)=>b[1]-a[1])[0];
+ let nx=all>=.8&&L<4?[`לרמה הבאה: ${LV[L+1]}`,L+1]:all>=.8&&me.easy?[`לנסות את "${VER.hard}"`,2,1]:all<.5&&L>(me.easy?0:1)?[`לחזק קודם: ${LV[L-1]}`,L-1]:all<.5&&!me.easy?[`לחזק ב"${VER.easy}"`,1,1]:['עוד תרגול ברמה הזאת',L];
+ if(P.mix)nx=all>=.8&&L<3?[`לרמה הבאה: ${LV[L+1]}`,L+1]:all<.5&&L>1?[`לחזק קודם: ${LV[L-1]}`,L-1]:['עוד תרגול מעורב',L];
+ show(head(all>=.8?'איזה יופי!':all>=.5?'עבודה טובה!':'סיימתם, כל הכבוד על המאמץ!',`${P.mix?'לקראת המבחן':T[P.topic].name} · ${LV[L]}`)+`<div class="wrap"><p><span class="pepc" style="font-size:19px">${PEP} <b>+${P.got||0}</b> בתרגול הזה · סך הכול ${me.pep}</span></p><div class="score"><div><span>בלי טעות ובלי רמז</span><i><b style="width:${all*100}%"></b></i><span dir="ltr">${ok}/${n}</span></div></div>
+  <p>${top?`בפעם הבאה שימו לב: <b>${ERR[top[0]]}</b>.`:'הצלחתם בכל התרגילים!'}</p><div style="display:grid;gap:10px"><button class="btn pri" id="a">${nx[0]}</button><button class="btn" id="one">➕ עוד תרגיל</button>${P.mix?'':'<button class="btn" id="x">📖 לחזור על ההסבר</button>'}<button class="btn" id="b">לכל הנושאים</button></div></div>`);
+ $('#a').onclick=()=>{if(nx[2])me.easy=!me.easy;P.mix?practiceMix(Math.min(3,Math.max(1,nx[1]))):practice(P.topic,nx[1])};$('#one').onclick=()=>{P.n++;next()};const x=$('#x');if(x)x.onclick=()=>explain(P.topic);$('#b').onclick=home}
 
 /* ===== teacher ===== */
 let D=null,key=null,days=14,vf='all';
@@ -295,8 +377,9 @@ function tMain(){document.body.className='T';const from=Date.now()-days*864e5,R=
 
 function route(){if(location.hash==='#teacher'){key=mem.get('tk');demo||key?tLoad():tLogin()}else start()}
 if(demo)$('#demo').innerHTML='<div class="demo">הדגמה – שום דבר לא נשלח. <a href="#teacher" style="color:inherit">סיכום כיתתי</a> · <a href="#pupil" style="color:inherit">מסך התלמיד</a></div>';
+new MutationObserver(()=>settle(app)).observe(app,{childList:true,subtree:true});
 addEventListener('hashchange',route);addEventListener('online',flush);flush();route();
-window.__app={GEN,get P(){return P},me,practice,home};
+window.__app={GEN,get P(){return P},me,practice,practiceMix,home};
 }
 </script>
 </body>
